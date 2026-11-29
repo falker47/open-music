@@ -42,7 +42,7 @@ jobs:
         with:
           gradle-version: "8.13"
       - name: Test core and assemble ordinary debug APK
-        run: gradle :core:test :app:testDebugUnitTest :app:assembleDebug --no-daemon --stacktrace
+        run: gradle :app:verifyVersionCodeRule :core:test :app:testDebugUnitTest :app:assembleDebug --no-daemon --stacktrace
 
       # Record comparable release package sizes and compressed content after each change.
       # PR-only: no upload, signing key, or Play publishing is involved.
@@ -123,6 +123,10 @@ jobs:
           gradle :app:assembleQa --no-daemon --stacktrace
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify \
             "app/build/outputs/apk/qa/app-qa.apk"
+          # QA must stay installable next to the Play build: distinct applicationId.
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging \
+            "app/build/outputs/apk/qa/app-qa.apk" \
+            | grep -q "^package: name='io.github.falker47.openmusic.qa' "
 
       - name: Prepare persistent QA keystore without exposing credentials
         if: steps.qa_signing.outputs.ready == 'true'
@@ -167,9 +171,11 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs \
             "$APK" | tee "$RUNNER_TEMP/qa-certificate.txt"
           grep -q 'Signer #1 certificate SHA-1 digest:' "$RUNNER_TEMP/qa-certificate.txt"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$APK" \
+            | grep -q "^package: name='io.github.falker47.openmusic.qa' "
           sha256sum "$APK"
           # This text contains a PUBLIC certificate fingerprint, not the private key.
-          printf 'Package: app.openmusic\nCommit: %s\n' "$GITHUB_SHA" \
+          printf 'Package: io.github.falker47.openmusic.qa\nCommit: %s\n' "$GITHUB_SHA" \
             > "$RUNNER_TEMP/qa-signing-info.txt"
           grep 'Signer #1 certificate SHA-1 digest:' "$RUNNER_TEMP/qa-certificate.txt" \
             >> "$RUNNER_TEMP/qa-signing-info.txt"
@@ -236,3 +242,125 @@ jobs:
           test "$(gh release view "$TAG" --json assets --jq '[.assets[].name | select(. == "qa-signing-info.txt")] | length')" = "1"
           test "$(gh release view "$TAG" --json assets --jq '[.assets[].name | select(. == "app-qa-optimized.apk")] | length')" = "1"
           test "$(gh release view "$TAG" --json assets --jq '[.assets[].name | select(. == "app-release-unsigned.aab")] | length')" = "1"
+
+  # Play upload AAB (docs/RELEASE_SIGNING.md). Separate job so the upload key
+  # never shares a runner with the QA key. The upload secret is read only on
+  # trusted push / workflow_dispatch runs, never on pull_request.
+  play-bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify tested revision
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Android SDK
+        uses: android-actions/setup-android@v4
+      - name: Android API 36
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      # The gate must accept a correctly signed bundle and reject unsigned,
+      # wrongly signed and wrong-package bundles. Disposable key, nothing published.
+      - name: Self-test release AAB gate with disposable upload key (never published)
+        run: scripts/test-release-bundle-checks.sh
+
+      - name: Check upload signing availability
+        id: upload_signing
+        env:
+          TRUSTED_RUN: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+          OPEN_MUSIC_UPLOAD_SIGNING: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && secrets.OPEN_MUSIC_UPLOAD_SIGNING || '' }}
+        shell: bash
+        run: |
+          if [[ "$TRUSTED_RUN" != "true" ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=No signed AAB::pull_request runs never use the upload key; push or run the workflow manually on the branch."
+          elif [[ -z "$OPEN_MUSIC_UPLOAD_SIGNING" ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=No signed AAB::secret OPEN_MUSIC_UPLOAD_SIGNING is not configured; no AAB is signed or published."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build, verify and publish signed upload AAB prerelease
+        if: steps.upload_signing.outputs.ready == 'true'
+        env:
+          OPEN_MUSIC_UPLOAD_SIGNING: ${{ secrets.OPEN_MUSIC_UPLOAD_SIGNING }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXPECTED=.github/signing/upload-certificate.sha256
+          if ! grep -qv '^[[:space:]]*\(#\|$\)' "$EXPECTED"; then
+            echo "::error::$EXPECTED has no fingerprint: commit the PUBLIC upload certificate SHA-256 first."
+            exit 1
+          fi
+          export OPEN_MUSIC_UPLOAD_KEYSTORE_PATH="$RUNNER_TEMP/open-music-upload.p12"
+          trap 'rm -f "$OPEN_MUSIC_UPLOAD_KEYSTORE_PATH"' EXIT
+          OPEN_MUSIC_UPLOAD_KEY_PASSWORD="$(python3 - <<'PY'
+          import base64, json, os
+          from pathlib import Path
+          data = json.loads(os.environ["OPEN_MUSIC_UPLOAD_SIGNING"])
+          if set(data) != {"keystoreBase64", "password"}:
+              raise SystemExit("Expected keystoreBase64 and password")
+          password = data["password"]
+          if not isinstance(password, str) or len(password) < 16 or any(c in password for c in "\r\n\x00"):
+              raise SystemExit("Invalid upload key password")
+          raw = base64.b64decode(data["keystoreBase64"], validate=True)
+          if not (1000 <= len(raw) <= 30000):
+              raise SystemExit("Unexpected upload keystore size")
+          path = Path(os.environ["OPEN_MUSIC_UPLOAD_KEYSTORE_PATH"])
+          path.write_bytes(raw)
+          path.chmod(0o600)
+          print(password)
+          PY
+          )"
+          echo "::add-mask::$OPEN_MUSIC_UPLOAD_KEY_PASSWORD"
+          export OPEN_MUSIC_UPLOAD_KEY_PASSWORD
+          gradle :app:bundleRelease --no-daemon --stacktrace
+          unset OPEN_MUSIC_UPLOAD_KEY_PASSWORD
+          rm -f "$OPEN_MUSIC_UPLOAD_KEYSTORE_PATH"
+          unset OPEN_MUSIC_UPLOAD_KEYSTORE_PATH
+
+          AAB="app/build/outputs/bundle/release/app-release.aab"
+          scripts/check-release-bundle.sh "$AAB" "$EXPECTED" | tee "$RUNNER_TEMP/upload-check.txt"
+          INFO="$RUNNER_TEMP/upload-signing-info.txt"
+          {
+            printf 'Commit: %s\n' "$GITHUB_SHA"
+            grep '^BUNDLE ' "$RUNNER_TEMP/upload-check.txt" | sed 's/^BUNDLE //'
+            printf 'AAB SHA-256: %s\n' "$(sha256sum "$AAB" | cut -d' ' -f1)"
+          } > "$INFO"
+          cat "$INFO"
+
+          TAG="play-${GITHUB_SHA:0:12}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            for asset in app-release.aab upload-signing-info.txt; do
+              if ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fxq "$asset"; then
+                if [[ "$asset" == app-release.aab ]]; then gh release upload "$TAG" "$AAB"
+                else gh release upload "$TAG" "$INFO#upload-signing-info.txt"; fi
+              fi
+            done
+          else
+            gh release create "$TAG" "$AAB" "$INFO#upload-signing-info.txt" \
+              --prerelease --target "$GITHUB_SHA" \
+              --title "Open Music Play upload AAB $TAG" \
+              --notes "AAB signed with the Play UPLOAD key, for manual upload to a Play Console testing track. Not installable directly. Public certificate fingerprints and versions are in upload-signing-info.txt. No Play publication is done by CI."
+          fi
+          for asset in app-release.aab upload-signing-info.txt; do
+            test "$(gh release view "$TAG" --json assets --jq "[.assets[].name | select(. == \"$asset\")] | length")" = "1"
+          done
+          gh release view "$TAG" --json url,isPrerelease,assets \
+            --jq '{url, isPrerelease, assetNames: [.assets[].name]}'
