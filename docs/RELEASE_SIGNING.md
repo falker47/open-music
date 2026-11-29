@@ -75,5 +75,5 @@ Per un AAB firmato da un branch che non è `main`/`feat/**`/`fix/**`: avvio manu
 
 | Certificato | SHA-1 | SHA-256 |
 | --- | --- | --- |
-| Upload (`openmusic-upload`) | da compilare | da compilare |
+| Upload (`openmusic-upload`) | `40:A9:B2:DC:2B:9D:9D:64:77:0F:38:98:6C:AA:AA:38:10:97:AF:2C` | `9B:CD:EC:65:D5:E3:BB:6B:BE:6E:DD:CE:0A:98:1E:2C:E7:1A:75:0E:10:53:8A:A3:14:89:53:A4:92:1F:85:18` |
 | Firma app (Play App Signing) | da compilare | da compilare |
