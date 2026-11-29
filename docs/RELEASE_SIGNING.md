@@ -13,7 +13,7 @@ In questo file e nel repository ci sono solo dati **pubblici**: nomi, regole, im
 
 Il namespace Kotlin resta `app.openmusic`. Le tre identità si installano una accanto all'altra.
 Le QA installate prima con `app.openmusic` non si aggiornano: esporta le playlist JSON v1 e reinstalla.
-Il client OAuth Android registrato per `app.openmusic` non vale per `.qa`; i nuovi client arrivano con F8.
+Il client OAuth Android di `app.openmusic` non vale per `.qa`: per `.qa` ne esiste già uno dedicato (stesso SHA-1 QA); quello del pacchetto Play arriva con F8.
 
 ## Versioni
 
