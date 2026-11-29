@@ -1,6 +1,6 @@
 # Open Music — Spec v1 (Play Store)
 
-**Stato:** BOZZA del 29/11/2026, in attesa di approvazione di Maurizio. Decisioni in [DECISIONS.md](DECISIONS.md).
+**Stato:** APPROVATA da Maurizio il 29/11/2026. Decisioni in [DECISIONS.md](DECISIONS.md).
 
 ## Problema
 Chi ha una collezione propria di MP3/FLAC non ha un player Android che tratti le playlist come dati portabili. Se sposti o rinomini un file, cambi telefono o cambi cloud, le playlist si rompono, e le alternative spingono verso lo streaming e il tracciamento.
@@ -22,7 +22,7 @@ Persone con musica locale propria su Android 8+ (min API 26), che tengono alla p
 Upload in background ad app chiusa (WorkManager), streaming da cloud, pCloud, client Windows, Android Auto, testi da Internet (l'adapter lrc.red va escluso dalla build store), pubblicità, analytics, crash reporting di terzi, acquisti. Nessuna modifica al formato JSON v1.
 
 ## Stack
-Kotlin, Jetpack Compose, Media3 (ExoPlayer + MediaSessionService), modulo `core` in Kotlin/JVM puro, Google Drive REST con `drive.appdata` (playlist) e `drive.file` (audio), Gradle 8.13 / AGP 8.11.1 / JDK 17, target API 36. Build `release` con R8, AAB firmato con una chiave di upload dedicata e Play App Signing. ID pacchetto `io.github.falker47.openmusic`. Testi in `strings.xml` (en predefinito, it). Privacy policy e homepage su GitHub Pages (`falker47.github.io/open-music`, proposta).
+Kotlin, Jetpack Compose, Media3 (ExoPlayer + MediaSessionService), modulo `core` in Kotlin/JVM puro, Google Drive REST con `drive.appdata` (playlist) e `drive.file` (audio), Gradle 8.13 / AGP 8.11.1 / JDK 17, target API 36. Build `release` con R8, AAB firmato con una chiave di upload dedicata e Play App Signing. ID pacchetto `io.github.falker47.openmusic`. Testi in `strings.xml` (en predefinito, it). Privacy policy e homepage su GitHub Pages (`falker47.github.io/open-music`).
 
 ## Criteri di successo
 - App in **produzione** sul Play Store con l'account personale, dopo un test chiuso di ≥12 tester per 14 giorni consecutivi.
@@ -31,7 +31,7 @@ Kotlin, Jetpack Compose, Media3 (ExoPlayer + MediaSessionService), modulo `core`
 - Zero auto-link errati e nessun file utente cancellato o sovrascritto in tutti i test.
 
 ## Rischi
-- **Verifica OAuth Google:** tempi e requisiti dipendono da come sono classificati `drive.appdata` e `drive.file` (da verificare); servono dominio verificato, privacy policy e video dimostrativo.
+- **Verifica OAuth Google:** `drive.file` e `drive.appdata` risultano scope non sensibili nella documentazione Google (29/11/2026), quindi niente revisione degli scope sensibili; resta la verifica del brand (nome, logo, homepage e privacy policy su dominio verificato).
 - **Test chiuso:** trovare 12 tester attivi per 14 giorni è un vincolo umano, non tecnico.
 - **Debito QA:** molte funzioni sono scritte ma non provate su dispositivo; il cambio di ID pacchetto obbliga a reinstallare le QA attuali.
 - **Pagine da 16 KB:** `libandroidx.graphics.path.so` è ancora da verificare per arm64 e x86_64.
