@@ -308,8 +308,10 @@ jobs:
             echo "::error::$EXPECTED has no fingerprint: commit the PUBLIC upload certificate SHA-256 first."
             exit 1
           fi
-          export OPEN_MUSIC_UPLOAD_KEYSTORE_PATH="$RUNNER_TEMP/open-music-upload.p12"
-          trap 'rm -f "$OPEN_MUSIC_UPLOAD_KEYSTORE_PATH"' EXIT
+          # The trap uses its own variable: the export below is unset after the build.
+          UPLOAD_KEYSTORE="$RUNNER_TEMP/open-music-upload.p12"
+          trap 'rm -f "$UPLOAD_KEYSTORE"' EXIT
+          export OPEN_MUSIC_UPLOAD_KEYSTORE_PATH="$UPLOAD_KEYSTORE"
           OPEN_MUSIC_UPLOAD_KEY_PASSWORD="$(python3 - <<'PY'
           import base64, json, os
           from pathlib import Path
