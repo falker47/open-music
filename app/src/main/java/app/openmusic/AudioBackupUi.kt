@@ -13,7 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.openmusic.core.AudioBackupFile
+import app.openmusic.core.AudioBackupPlanner
 import app.openmusic.core.AudioClassification
+import app.openmusic.core.AudioFingerprint
+import app.openmusic.core.AudioRestorePlan
 import app.openmusic.core.ManualAudioOverride
 import java.security.MessageDigest
 import kotlinx.coroutines.CancellationException
@@ -43,12 +46,37 @@ private fun librarySignature(items: List<AudioFile>): String {
         .joinToString("") { "%02x".format(it) }
 }
 
+/**
+ * Content already on the phone, anywhere in the scanned library. Only files whose
+ * size matches a Drive file are hashed, reusing the shared SHA-256 cache.
+ */
+private suspend fun localLibraryContent(
+    audioFiles: List<AudioFile>,
+    remote: List<AudioBackupFile>,
+    hashCache: MediaHashCache,
+): Set<AudioFingerprint> {
+    val wantedSizes = remote.mapTo(HashSet()) { it.sizeBytes }
+    val content = HashSet<AudioFingerprint>()
+    audioFiles.distinctBy { it.uri }.filter { it.sizeBytes in wantedSizes }.forEach { file ->
+        try {
+            content.add(AudioFingerprint(hashCache.sha256(file), file.sizeBytes))
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (_: Exception) {
+            // Unreadable here: treat as missing, so the user can still download it.
+        }
+    }
+    hashCache.flush()
+    return content
+}
+
 @Composable
 internal fun rememberAudioBackupActions(
     audioFiles: List<AudioFile>,
     manualKinds: Map<String, ManualAudioOverride>,
     scanGeneration: Int,
     cloudLinked: Boolean,
+    hashCache: MediaHashCache,
     onMessage: (String) -> Unit,
 ): AudioBackupActions {
     val context = LocalContext.current
@@ -83,6 +111,7 @@ internal fun rememberAudioBackupActions(
     var confirmUpload by remember { mutableStateOf(false) }
     var showRemote by remember { mutableStateOf(false) }
     var remoteFiles by remember { mutableStateOf(emptyList<AudioBackupFile>()) }
+    var restorePlan by remember { mutableStateOf(AudioRestorePlan(emptyList(), emptyList())) }
     var selectedRemote by remember { mutableStateOf<AudioBackupFile?>(null) }
     var stagedTemp by remember { mutableStateOf<java.io.File?>(null) }
     var action by remember { mutableStateOf(BackupCommand.NONE) }
@@ -179,7 +208,11 @@ internal fun rememberAudioBackupActions(
                                 val items = flow.available()
                                 if (items.isEmpty()) latestMessage("Nessun audio salvato su Drive")
                                 else {
-                                    remoteFiles = items.sortedBy { it.name.lowercase() }
+                                    progress = "Confronto con la musica del telefono"
+                                    val sorted = items.sortedBy { it.name.lowercase() }
+                                    restorePlan = AudioBackupPlanner.planLibraryRestore(
+                                        sorted, localLibraryContent(audioFiles, sorted, hashCache))
+                                    remoteFiles = sorted
                                     showRemote = true
                                 }
                             }
@@ -195,12 +228,14 @@ internal fun rememberAudioBackupActions(
                                 val directory = restoreAllTree
                                     ?: throw IllegalStateException("Cartella non selezionata")
                                 progress = "Ripristino della libreria musicale"
-                                val summary = flow.restoreLibrary(remoteFiles, directory, allowMetered) {
+                                val missing = restorePlan.toDownload
+                                val summary = flow.restoreLibrary(missing, directory, allowMetered) {
                                     done, total ->
                                     progress = "Ripristino libreria: " + done + "/" + total
                                 }
                                 latestMessage("Ripristino: " + summary.downloaded +
-                                    " scaricati, " + summary.alreadyPresent +
+                                    " scaricati, " +
+                                    (summary.alreadyPresent + restorePlan.alreadyOnDevice.size) +
                                     " già presenti. Scansiona la musica per ricollegare le playlist.")
                                 restoreAllTree = null
                             }
@@ -368,30 +403,44 @@ internal fun rememberAudioBackupActions(
     }
 
     if (showRemote) {
+        val missingCount = restorePlan.toDownload.size
+        val onPhone = restorePlan.alreadyOnDevice.mapTo(HashSet()) { it.fingerprint }
         AlertDialog(
             onDismissRequest = { showRemote = false },
-            title = { Text("Ripristina un brano") },
+            title = { Text("Musica su Google Drive") },
             text = {
-                LazyColumn(modifier = Modifier.heightIn(max = 310.dp)) {
-                    items(remoteFiles, key = { it.remoteFileId.orEmpty() }) { file ->
-                        Text(
-                            file.name,
-                            modifier = Modifier.fillMaxWidth()
-                                .clickable {
-                                    showRemote = false
-                                    selectedRemote = file
-                                    start(BackupCommand.STAGE_RESTORE)
-                                }
-                                .padding(vertical = 14.dp),
-                        )
+                Column {
+                    Text(
+                        (missingCount + onPhone.size).toString() + " brani su Drive: " +
+                            onPhone.size + " già nel telefono, " + missingCount + " da scaricare. " +
+                            "Tocca un brano per scaricarlo da solo.",
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    LazyColumn(modifier = Modifier.heightIn(max = 310.dp)) {
+                        items(remoteFiles, key = { it.remoteFileId.orEmpty() }) { file ->
+                            Text(
+                                file.name + if (file.fingerprint in onPhone) " · già nel telefono" else "",
+                                modifier = Modifier.fillMaxWidth()
+                                    .clickable {
+                                        showRemote = false
+                                        selectedRemote = file
+                                        start(BackupCommand.STAGE_RESTORE)
+                                    }
+                                    .padding(vertical = 14.dp),
+                            )
+                        }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    showRemote = false
-                    treePicker.launch(null)
-                }) { Text("Ripristina tutti") }
+                TextButton(
+                    enabled = missingCount > 0,
+                    onClick = {
+                        showRemote = false
+                        treePicker.launch(null)
+                    },
+                ) { Text(if (missingCount > 0) "Scarica i " + missingCount + " mancanti"
+                    else "Niente da scaricare") }
             },
             dismissButton = {
                 TextButton(onClick = { showRemote = false }) { Text("Chiudi") }
@@ -402,12 +451,13 @@ internal fun rememberAudioBackupActions(
     if (confirmRestoreAll) {
         AlertDialog(
             onDismissRequest = { confirmRestoreAll = false; restoreAllTree = null },
-            title = { Text("Ripristina tutti i brani") },
+            title = { Text("Scarica i brani mancanti") },
             text = {
                 Column {
-                    Text("Scaricare " + remoteFiles.size +
-                        " file nella cartella Android selezionata? Le copie esistenti non " +
-                        "verranno sovrascritte. Il download usa spazio locale e traffico dati.")
+                    Text("Scaricare " + restorePlan.toDownload.size +
+                        " brani che mancano sul telefono nella cartella Android selezionata? " +
+                        "I brani già presenti vengono saltati e nessun file viene sovrascritto. " +
+                        "Il download usa spazio locale e traffico dati.")
                     Spacer(Modifier.height(12.dp))
                     Row {
                         Checkbox(checked = allowMetered, onCheckedChange = { allowMetered = it })
@@ -421,7 +471,7 @@ internal fun rememberAudioBackupActions(
                 TextButton(onClick = {
                     confirmRestoreAll = false
                     start(BackupCommand.RESTORE_LIBRARY)
-                }) { Text("Scarica tutti") }
+                }) { Text("Scarica") }
             },
             dismissButton = {
                 TextButton(onClick = { confirmRestoreAll = false; restoreAllTree = null }) {

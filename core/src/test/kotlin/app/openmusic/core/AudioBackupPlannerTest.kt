@@ -19,6 +19,45 @@ class AudioBackupPlannerTest {
     private fun manifest(vararg items: AudioBackupFile) = AudioBackupManifest(
         1, "folder-123", "account-abc", items.toList())
 
+    private fun fingerprintOf(data: String): AudioFingerprint {
+        val bytes = data.toByteArray()
+        return AudioFingerprint(sha(bytes), bytes.size.toLong())
+    }
+
+    @Test fun libraryRestoreSkipsContentAlreadyOnThePhone() {
+        val onPhone = file("a.mp3", "already here", "remote-a")
+        val missing = file("b.mp3", "only on drive", "remote-b")
+        val plan = AudioBackupPlanner.planLibraryRestore(
+            listOf(onPhone, missing), setOf(fingerprintOf("already here")))
+        assertEquals(listOf(missing), plan.toDownload)
+        assertEquals(listOf(onPhone), plan.alreadyOnDevice)
+    }
+
+    @Test fun libraryRestoreMatchesContentNotFilename() {
+        // Same name as a phone file but different bytes: still missing locally.
+        val renamedOnPhone = file("Track 01.mp3", "song x", "remote-x")
+        val sameNameOtherSong = file("song.mp3", "song y", "remote-y")
+        val plan = AudioBackupPlanner.planLibraryRestore(
+            listOf(renamedOnPhone, sameNameOtherSong), setOf(fingerprintOf("song x")))
+        assertEquals(listOf(sameNameOtherSong), plan.toDownload)
+        assertEquals(listOf(renamedOnPhone), plan.alreadyOnDevice)
+    }
+
+    @Test fun libraryRestoreDownloadsDuplicateDriveContentOnce() {
+        val first = file("song.mp3", "same bytes", "remote-1")
+        val copy = file("song (copy).mp3", "same bytes", "remote-2")
+        val plan = AudioBackupPlanner.planLibraryRestore(listOf(first, copy), emptySet())
+        assertEquals(listOf(first), plan.toDownload)
+        assertTrue(plan.alreadyOnDevice.isEmpty())
+    }
+
+    @Test fun libraryRestoreRejectsUnsafeRemoteEntries() {
+        val unsafe = AudioBackupFile("../evil.mp3", "a".repeat(64), 3, "audio/mpeg", "remote-z")
+        assertThrows(IllegalArgumentException::class.java) {
+            AudioBackupPlanner.planLibraryRestore(listOf(unsafe), emptySet())
+        }
+    }
+
     @Test fun identicalContentWithDifferentNamesDoesNotUploadAgain() {
         val remote = manifest(file("one.mp3", "same", "remote-one"))
         val decisions = AudioBackupPlanner.planUpload(listOf(file("two.mp3", "same")), remote)

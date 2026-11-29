@@ -23,6 +23,12 @@ data class AudioBackupManifest(
 
 enum class AudioBackupDisposition { UPLOAD, REMOTE_EXISTS, REUSE_LOCAL_CONTENT, RENAME_ON_UPLOAD }
 
+/** Drive content split against the whole local library, by exact SHA-256 + size. */
+data class AudioRestorePlan(
+    val toDownload: List<AudioBackupFile>,
+    val alreadyOnDevice: List<AudioBackupFile>,
+)
+
 data class AudioBackupDecision(
     val file: AudioBackupFile,
     val disposition: AudioBackupDisposition,
@@ -94,6 +100,25 @@ object AudioBackupPlanner {
                 }
             }
         }
+    }
+
+    /**
+     * Download only content the phone does not already have anywhere in its
+     * library; names never decide presence. Duplicate Drive content is planned once.
+     */
+    fun planLibraryRestore(
+        remote: List<AudioBackupFile>,
+        localLibrary: Set<AudioFingerprint>,
+    ): AudioRestorePlan {
+        val toDownload = ArrayList<AudioBackupFile>()
+        val alreadyOnDevice = ArrayList<AudioBackupFile>()
+        val planned = HashSet<AudioFingerprint>()
+        remote.forEach { file ->
+            checkFile(file)
+            if (!planned.add(file.fingerprint)) return@forEach
+            if (file.fingerprint in localLibrary) alreadyOnDevice.add(file) else toDownload.add(file)
+        }
+        return AudioRestorePlan(toDownload, alreadyOnDevice)
     }
 
     fun restoreNameIfMissing(

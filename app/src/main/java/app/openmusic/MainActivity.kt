@@ -172,7 +172,7 @@ private fun OpenMusicApp() {
     }
 
     val audioBackup = rememberAudioBackupActions(
-        audioFiles, manualKinds, scanGeneration, cloudLinked,
+        audioFiles, manualKinds, scanGeneration, cloudLinked, hashCache,
     ) {
         message -> notifyUser(message)
     }
