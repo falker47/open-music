@@ -28,6 +28,8 @@ jobs:
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: No hard-coded UI text in migrated files (i18n)
+        run: python3 scripts/check_ui_literals.py
       - name: Java 17
         uses: actions/setup-java@v4
         with:
