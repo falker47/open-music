@@ -55,7 +55,8 @@ with a Now Playing toggle and timing highlight if embedded timestamps exist.
 The default album artwork is unchanged when no tags are available. This
 requires no server, Google Drive, file modification or manual import.
 
-No third-party Internet lyrics provider is active; free API access alone does
+No third-party Internet lyrics provider is in the app (the lrc.red adapter was
+removed in F3 #10); free API access alone does
 not establish rights to display or retain copyrighted text. The requested
 optional bulk offline download cannot be enabled without a provider agreement
 that explicitly allows app display and retention. Read
