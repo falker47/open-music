@@ -2,14 +2,14 @@
 
 ## Decision
 
-**Status: provider adapter and rights-gated offline cache exist, but no automatic Internet lyrics are enabled in the public player. Local embedded-tag reading remains enabled.**
+**Status (2 December 2026): online lyrics are out of scope for v1 ([SPEC](SPEC.md)). The lrc.red adapter, the rights-gated coordinator and its cache were removed from the code in F3 #10 and can be restored from git history (`6d8e8ba`). Only lyrics embedded in local files are shown.** The rest of this document is the historical research behind that decision.
 The Android app is publicly distributed as experimental QA software. A free HTTP
 endpoint is not a sublicense to reproduce copyrighted song lyrics in that app,
 and it does not automatically grant offline persistence. No remote lyrics
 provider is enabled, no third-party lyrics are bundled, and no credentials
 from other apps or scraping clients are used.
 
-The three source rights are modelled separately in core:
+The removed core code modelled three separate source rights:
 1. QUERY: permission to call a source API.
 2. DISPLAY: permission to show the returned third-party text in Open Music.
 3. STORE_OFFLINE: permission to retain the text on the device (requires DISPLAY too).
@@ -66,7 +66,7 @@ Device QA remains required after CI.
 
 Once *specific written permissions* cover both display in this public Android
 app and optional offline persistence (including attribution, TTL and revocation):
-1. Attach one HTTPS provider adapter under LyricsProvider, return full metadata,
+1. Attach one HTTPS provider adapter (the removed `LyricsProvider` is in git history), return full metadata,
    rights and provenance; explicitly report unavailable/ambiguous/instrumental.
 2. Keep strict title/artist matching; check album when known and duration ±2 s
    when known; reject conflicting live/remix/cover/edition identities and ties.
@@ -94,15 +94,14 @@ Bini (lrc.red) confirmed in a direct email to the developer:
 
 Public terms: https://lrc.red/api . They also require an identifying User-Agent with an app URL and a reachable contact email; observe rate limits. The published address api@lrc.red previously bounced; use a verified reachable address in an eventual enabled client, not a secret or guessed address.
 
-## Code checkpoint: independent preparation, NOT a feature launch
+## Code checkpoint: removed on 2 December 2026
 
-- `LyricsRemoteCoordinator`: rights-gated, per-track on-demand lookup, cache-first results, explicit no-result / ambiguity / provider error / offline / instrumental states, manual refresh and deletion. It will **not** request or display provider text unless both QUERY and DISPLAY rights are explicitly established, and will **not** store it unless STORE_OFFLINE is established as well.
-- `LyricsPrivateCache`: hashed metadata plus audio-identity key, bounded atomic binary persistence and deletion. The caller must use Android `Context.noBackupFilesDir` to ensure private device-only storage. No original MP3/FLAC is modified.
-- `LrcRedLyricsProvider` and `HttpsLrcRedTransport`: strict metadata selection before fetching a single ISRC, bounded HTTPS/timeouts, 400-ms sequential pacing and 429 cooldown; LRC and TTML parsing. No full-catalog scan, no server, no API key. A contact address is required at construction.
-- JVM contract tests cover caching/identity isolation/offline/restart, uncertain matches, errors/cancellation, LRC/TTML fallback and API path validation. They do **not** prove real-device operation, external API uptime, global lyrics coverage or valid copyright rights.
-- **Not enabled:** Internet fetching in MainActivity, public Lyrics UI, on-device QA of online retrieval, bulk library download. The existing embedded-tag UI remains the only user-visible lyrics functionality.
-- The third-party service attribution must be displayed beside the actual lyrics once an authorized feature is enabled.
-- The audio-metadata-only adapter cannot itself establish the legal status of a song's text. No default permission or heuristic automatically sets `canDisplayInApp` or `canStoreOffline` to true. Do not treat the adapter or cache tests as proof that publicly displaying arbitrary songs is licensed.
+Until F3 #10 the code held an inactive, rights-gated preparation: `LyricsRemoteCoordinator`
+and `LyricsPrivateCache` in core, `LrcRedLyricsProvider` with `HttpsLrcRedTransport` in the
+app, and their JVM contract tests. None of it was wired to the UI, and R8 already dropped it
+from the release. It was removed because online lyrics are out of scope for v1; restore it
+from git history (`6d8e8ba`) only after the rights gate below is cleared. The embedded-tag
+reader and its UI remain the only lyrics functionality.
 
 ## No-cost options and remaining rights gate
 
@@ -112,7 +111,7 @@ Neither lrc.red, LRCLIB nor LRCGET currently establishes a verified blanket subl
 
 **Massive download:** BLOCKED, not partial completion. Do not transform the on-play cache into an 800-track background downloader or evade lrc.red's documented capacity restriction. Only revisit when a separate zero-cost provider explicitly authorizes both this access pattern and underlying lyric content rights.
 
-**Release gate:** Leave PR #1 Draft and public automatic retrieval disabled until permissions and platform compliance are independently resolved. No merge to main or Play release based on this groundwork.
+**Release gate:** no online lyrics in the store build until permissions and platform compliance are independently resolved; CI rejects any `lrc.red` reference in the release (`docs/RELEASE_SURFACE.md`).
 
 
 ## Italian/EU rights analysis — 6 November 2026 (public-source review)
@@ -166,4 +165,4 @@ On 6 November 2026, exploratory inquiries were sent to official contacts at **Ly
 - [Google's public explanation of lyrics rights](https://blog.google/products-and-platforms/products/search/how-we-help-you-find-lyrics-google-search/) confirms that lawful large-scale public lyrics display is addressed with payments to the publishers and separate licenses from content providers, unlike simply accessing a free endpoint. This does not exclude narrower individual exceptions; it is evidence about publisher-controlled display licensing.
 - **Provider licensing ≠ copyright clearance.** Technical display is currently feasible, but no commercial-text rights or zero-cost sublicensable catalog for this exact app+offline use are evidenced. A restricted open-content-only path would not accomplish the desired broad, ordinary MP3/FLAC catalog and would require per-work clearance and matching before activation; do not count source-reported open catalog size as verified Italy/EU coverage.
 
-**Execution snapshot:** the docs-only commit `df5bb8e` had a successful CI run `42230875312`; at this checkpoint the existing Android adapter/cache are still technically prepared but disabled. Do not enable public retrieval, add a bulk downloader, merge to main, or make a Play release without clearance. Keep the existing Todoist mission in WAITING pending a substantive written licensing response.
+**Execution snapshot:** the docs-only commit `df5bb8e` had a successful CI run `42230875312`; at this checkpoint the Android adapter/cache were technically prepared but disabled (removed on 2 December 2026, F3 #10). Do not enable public retrieval, add a bulk downloader, merge to main, or make a Play release without clearance. Keep the existing Todoist mission in WAITING pending a substantive written licensing response.

@@ -1,8 +1,10 @@
 # Open Music — verifiche per la prima pubblicazione Google Play
 
-Stato al 5 novembre 2026: **non autorizzata la pubblicazione**; PR #1 ancora
-Draft, branch `feat/android-local-player-mvp`. Questo registro non è una
-certificazione del comportamento su dispositivo.
+Stato al 2 dicembre 2026: l'app è sulla traccia di **test interno** di Play
+(F1 #8 chiusa); la **produzione non è autorizzata** prima del test chiuso (F14 #21)
+e degli scenari qui sotto su dispositivo. La PR #1 è unita su `main` dal 19/11/2026;
+il lavoro procede per fette: una issue `fetta` e una Draft PR per ogni fetta.
+Questo registro non è una certificazione del comportamento su dispositivo.
 
 ## Architettura e qualità
 
@@ -14,7 +16,8 @@ certificazione del comportamento su dispositivo.
   sincronizzazione playlist manuale e backup audio manuale separato.
 - UI scura e accento `#ED8840`; transizioni discrete delle schermate senza
   modifiche al servizio di riproduzione.
-- Nessuna integrazione Lyrics online da includere o pubblicizzare.
+- Nessun testo da Internet: l'adapter lrc.red è stato tolto dal codice (F3 #10);
+  restano i testi incorporati nei file.
 
 ## Build e pacchetti
 
@@ -57,12 +60,16 @@ certificazione del comportamento su dispositivo.
 - Politica privacy: verificare [bozza](../PRIVACY.md) con il comportamento
   definitivo, predisporre URL pubblico stabile **e accesso dall'app**.
 - Data Safety coerente con letture audio, archiviazione locale, Android Auto
-  Backup, Google Drive facoltativo e dipendenze; verificare con l'account.
+  Backup, Google Drive facoltativo e dipendenze: bozza in
+  [DATA_SAFETY.md](DATA_SAFETY.md), permessi e host motivati e controllati in CI in
+  [RELEASE_SURFACE.md](RELEASE_SURFACE.md); da verificare con l'account.
 - Dichiarazione `mediaPlayback` foreground service: descrizione, impatto
   interruzione e video dimostrativo richiesto in Play Console.
 - Chiave upload/Play App Signing e firma OAuth Android per certificato Play;
   ID package `io.github.falker47.openmusic` e regola del versionCode in
-  [RELEASE_SIGNING.md](RELEASE_SIGNING.md); resta la prova su Internal testing.
+  [RELEASE_SIGNING.md](RELEASE_SIGNING.md); provati su Internal testing il
+  02/12/2026 (F1 #8). Resta il client OAuth Android per il certificato di Play App
+  Signing (F8).
 - Scheda store: testo e screenshot accurati, icona, feature graphic,
   categoria, classificazione contenuti, target audience e dati di contatto.
 - Licenze/attribuzioni dipendenze e asset: audit della release ridotta.
@@ -73,4 +80,4 @@ certificazione del comportamento su dispositivo.
   prova effettiva dell'APK ottimizzato.
 
 La distribuzione dei pacchetti via GitHub Releases è **QA sperimentale**,
-non equivale a Play Store né autorizza il merge della PR.
+non equivale a Play Store né autorizza il merge di una PR.
