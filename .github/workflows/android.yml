@@ -91,6 +91,11 @@ jobs:
               ))
           PY
 
+      # Release surface (F3 #10, docs/RELEASE_SURFACE.md): only allowlisted permissions
+      # and network hosts, never lrc.red; self-tests with a fake permission and fake hosts.
+      - name: Check release permissions and network hosts
+        run: scripts/check-release-surface.sh
+
       # PRs and runs without the owner's key exercise the QA variant with an
       # ephemeral certificate, but NEVER publish those incompatible APKs.
       # The single repository secret is available only to the trusted push job.
