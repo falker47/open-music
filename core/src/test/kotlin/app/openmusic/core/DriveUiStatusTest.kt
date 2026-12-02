@@ -14,7 +14,7 @@ class DriveUiStatusTest {
     @Test fun linkedAndCleanIsOnlySuccessState() {
         assertEquals(DriveUiTone.SUCCESS, status().tone)
         assertEquals(DriveUiPhase.SYNCED, status().phase)
-        assertEquals("Sincronizzato", status().label)
+        assertNull(status().detail)
     }
 
     @Test fun unsyncedAndDeletionPendingRequireAttention() {
@@ -25,7 +25,8 @@ class DriveUiStatusTest {
 
     @Test fun errorsAndConflictsCannotLookSuccessful() {
         assertEquals(DriveUiTone.ERROR, status(error = "Drive HTTP 401").tone)
-        assertEquals("Drive HTTP 401", status(error = "Drive HTTP 401").label)
+        assertEquals("Drive HTTP 401", status(error = "Drive HTTP 401").detail)
+        assertNull("blank errors use the app's translated default", status(error = "").detail)
         assertEquals(DriveUiTone.ERROR, status(conflict = true, pending = true).tone)
         assertEquals(DriveUiPhase.CONFLICT, status(conflict = true, error = "bad").phase)
     }

@@ -77,6 +77,30 @@ class CloudSyncPlannerTest {
             listOf(root.copy(playlistId = "other"))).action)
     }
 
+    @Test fun conflictReasonsAreCodesTheAppTranslates() {
+        assertEquals(CloudConflictReason.IDENTITY_MISMATCH, decide("hash-a", checkpoint,
+            listOf(root.copy(playlistId = "other"))).reason)
+        assertEquals(CloudConflictReason.INVALID_HISTORY, decide("hash-a", checkpoint,
+            listOf(root.copy(parents = listOf("not-present")))).reason)
+        val deviceA = root.copy(revisionId = "rev-b", parents = listOf("rev-a"))
+        val deviceB = root.copy(revisionId = "rev-c", parents = listOf("rev-a"))
+        assertEquals(CloudConflictReason.CONCURRENT_EDITS,
+            decide("hash-a", checkpoint, listOf(root, deviceA, deviceB)).reason)
+        assertEquals(CloudConflictReason.MISSING_REVISIONS,
+            decide("hash-a", CloudCheckpoint("rev-x", "hash-a")).reason)
+        assertEquals(CloudConflictReason.CHECKPOINT_MISMATCH,
+            decide("hash-a", CloudCheckpoint("rev-a", "other")).reason)
+        assertEquals(CloudConflictReason.DELETED_ON_DRIVE,
+            decide("hash-a", null, listOf(root.copy(deleted = true))).reason)
+        assertEquals(CloudConflictReason.DELETED_ON_PHONE, CloudSyncPlanner.decide(
+            "playlist-1", null, checkpoint, listOf(root), locallyDeleted = true).reason)
+        assertEquals(CloudConflictReason.LOCAL_MISSING, decide(null).reason)
+        // Diverging digests without other evidence: the app shows its generic reason.
+        assertEquals(CloudSyncAction.CONFLICT, decide("other", null).action)
+        assertNull(decide("other", null).reason)
+        assertNull(decide("hash-a").reason)
+    }
+
     @Test fun disconnectedCycleCannotHideBehindOtherwiseValidHead() {
         val cycleA = CloudRevision("playlist-1", "rev-x", listOf("rev-y"), "hash-x")
         val cycleB = CloudRevision("playlist-1", "rev-y", listOf("rev-x"), "hash-y")

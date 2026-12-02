@@ -136,7 +136,8 @@ object MediaLibrary {
                 }
                 while (cursor.moveToNext()) {
                     val id = number(MediaStore.Audio.Media._ID)
-                    val fileName = string(MediaStore.Audio.Media.DISPLAY_NAME) ?: "audio-$id"
+                    val fileName = string(MediaStore.Audio.Media.DISPLAY_NAME)
+                        ?: "audio-$id" // not UI text: file name hint, stored in playlists
                     val rawTitle = string(MediaStore.Audio.Media.TITLE)
                     val title = rawTitle ?: fileName.substringBeforeLast('.')
                     val artist = meaningfulTag(string(MediaStore.Audio.Media.ARTIST))
@@ -222,7 +223,7 @@ object MediaLibrary {
     /** Invoked only from Dispatchers.IO. */
     fun sha256(context: Context, audio: AudioFile): String {
         val stream = context.contentResolver.openInputStream(Uri.parse(audio.uri))
-            ?: throw IllegalStateException("Brano non accessibile")
+            ?: throw UserFacingStateException(R.string.error_track_not_accessible)
         return ContentDigest.sha256(stream)
     }
 }

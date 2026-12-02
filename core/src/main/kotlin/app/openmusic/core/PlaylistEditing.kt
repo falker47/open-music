@@ -73,7 +73,7 @@ object PlaylistContentEditor {
         val knownHashes = survivors.mapNotNull { it.identity.sha256?.lowercase() }.toMutableSet()
         val accepted = additions.filter { entry ->
             val hash = entry.identity.sha256
-            require(!hash.isNullOrBlank()) { "SHA-256 richiesto per i nuovi brani" }
+            require(!hash.isNullOrBlank()) { "SHA-256 required for new entries" }
             knownHashes.add(hash.lowercase())
         }
         if (removedCount == 0 && accepted.isEmpty()) {
@@ -89,6 +89,12 @@ object PlaylistContentEditor {
     }
 }
 
+enum class PlaylistNameProblem { INVALID_LENGTH, DUPLICATE }
+
+/** A rejected playlist name. The app translates [problem]; the message is technical. */
+class PlaylistNameException(val problem: PlaylistNameProblem) :
+    IllegalArgumentException("Invalid playlist name: $problem")
+
 object PlaylistNameEditor {
     fun rename(
         playlist: PortablePlaylist,
@@ -97,14 +103,13 @@ object PlaylistNameEditor {
         updatedAt: String,
     ): PortablePlaylist {
         val name = proposal.trim()
-        require(name.isNotEmpty() && name.length <= 160) {
-            "Inserisci un nome tra 1 e 160 caratteri"
-        }
+        if (name.isEmpty() || name.length > 160)
+            throw PlaylistNameException(PlaylistNameProblem.INVALID_LENGTH)
         if (name == playlist.name) return playlist
-        require(allPlaylists.none {
-            it.playlistId != playlist.playlistId &&
-                it.name.trim().equals(name, ignoreCase = true)
-        }) { "Esiste già una playlist con questo nome" }
+        if (allPlaylists.any {
+                it.playlistId != playlist.playlistId &&
+                    it.name.trim().equals(name, ignoreCase = true)
+            }) throw PlaylistNameException(PlaylistNameProblem.DUPLICATE)
         return playlist.copy(name = name, updatedAt = updatedAt)
     }
 }

@@ -75,6 +75,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -83,6 +84,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.openmusic.core.DriveUiPhase
 import app.openmusic.core.DriveUiStatus
 import app.openmusic.core.DriveUiTone
 import app.openmusic.core.MatchStatus
@@ -92,6 +94,7 @@ import app.openmusic.core.PlaylistSelection
 import app.openmusic.core.PlaylistEditorRowState
 import app.openmusic.core.PlaylistContentEditor
 import app.openmusic.core.PlaybackUiLogic
+import app.openmusic.core.PlaylistAvailability
 import app.openmusic.core.PlaylistUiPresentation
 import app.openmusic.core.PlaylistMenuCommand
 import app.openmusic.core.PlaybackQueuePlan
@@ -305,7 +308,7 @@ internal fun MusicPlaylistHeader(
         ) {
             Image(
                 painter = painterResource(R.drawable.open_music_playlist_wordmark),
-                contentDescription = "Playlist",
+                contentDescription = stringResource(R.string.nav_playlists),
                 modifier = Modifier.weight(1f)
                     .height(PlaylistUiPresentation.playlistHeaderWordmarkHeightDp.dp),
                 contentScale = ContentScale.Fit,
@@ -329,6 +332,19 @@ internal fun MusicPlaylistHeader(
     }
 }
 
+/** The Drive phase in the app language; an error shows its translated detail. */
+@Composable
+private fun driveStatusLabel(status: DriveUiStatus): String = when (status.phase) {
+    DriveUiPhase.LOADING -> stringResource(R.string.drive_status_loading)
+    DriveUiPhase.CONFLICT -> stringResource(R.string.drive_status_conflict)
+    DriveUiPhase.ERROR -> status.detail ?: stringResource(R.string.drive_status_error)
+    DriveUiPhase.DISCONNECTED -> stringResource(R.string.drive_status_disconnected)
+    DriveUiPhase.DELETION_PENDING -> stringResource(R.string.drive_status_deletion_pending)
+    DriveUiPhase.MISSING_LOCAL -> stringResource(R.string.drive_status_missing_local)
+    DriveUiPhase.PENDING -> stringResource(R.string.drive_status_pending)
+    DriveUiPhase.SYNCED -> stringResource(R.string.drive_status_synced)
+}
+
 /** Only cloud status and cloud controls belong in the Drive component. */
 @Composable
 private fun MusicPlaylistDriveCard(
@@ -342,6 +358,8 @@ private fun MusicPlaylistDriveCard(
 ) {
     var showStatusDetails by remember { mutableStateOf(false) }
     val enlargedFont = LocalDensity.current.fontScale > 1.35f
+    val statusLabel = driveStatusLabel(driveStatus)
+    val statusDescription = stringResource(R.string.drive_status_description, statusLabel)
     BoxWithConstraints(
         modifier.height(PlaylistUiPresentation.playlistHeaderTouchHeightDp.dp),
     ) {
@@ -370,7 +388,7 @@ private fun MusicPlaylistDriveCard(
                     .clip(RoundedCornerShape(6.dp))
                     .clickable { showStatusDetails = true }
                     .semantics(mergeDescendants = true) {
-                        contentDescription = "Google Drive: ${driveStatus.label}. Mostra stato completo"
+                        contentDescription = statusDescription
                     },
                 verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
@@ -383,7 +401,8 @@ private fun MusicPlaylistDriveCard(
                     if (!enlargedFont) {
                         Spacer(Modifier.width(3.dp))
                         Text(
-                            if (shortDriveLabel) "Drive" else "Google Drive",
+                            stringResource(if (shortDriveLabel) R.string.brand_drive_short
+                                else R.string.brand_google_drive),
                             color = MusicPalette.text,
                             style = MaterialTheme.typography.labelSmall,
                             maxLines = 1,
@@ -392,7 +411,7 @@ private fun MusicPlaylistDriveCard(
                     }
                 }
                 Text(
-                    driveStatus.label,
+                    statusLabel,
                     color = when (driveStatus.tone) {
                         DriveUiTone.SUCCESS -> Color(0xFF80D5A1)
                         DriveUiTone.ATTENTION -> Color(0xFFFFBE72)
@@ -418,11 +437,11 @@ private fun MusicPlaylistDriveCard(
     if (showStatusDetails) {
         AlertDialog(
             onDismissRequest = { showStatusDetails = false },
-            title = { Text("Stato Google Drive") },
-            text = { Text(driveStatus.label) },
+            title = { Text(stringResource(R.string.drive_status_title)) },
+            text = { Text(statusLabel) },
             confirmButton = {
                 TextButton(onClick = { showStatusDetails = false }) {
-                    Text("Chiudi")
+                    Text(stringResource(R.string.close))
                 }
             },
             containerColor = MusicPalette.surface,
@@ -437,8 +456,8 @@ private fun MusicDriveSyncButton(
     IconButton(onClick = onDrive, enabled = enabled, modifier = Modifier.size(48.dp)) {
         Icon(
             Icons.Rounded.Sync,
-            contentDescription = if (linked) "Sincronizza Google Drive"
-                else "Collega Google Drive",
+            contentDescription = stringResource(
+                if (linked) R.string.drive_sync else R.string.drive_connect),
             tint = MusicPalette.primary,
             modifier = Modifier.size(21.dp)
                 .offset(x = PlaylistUiPresentation.playlistHeaderSyncOffsetDp(linked).dp),
@@ -459,32 +478,33 @@ private fun MusicDriveMenuButton(
             onClick = onShowCloudMenu, enabled = enabled,
             modifier = Modifier.size(48.dp),
         ) {
-            Icon(Icons.Rounded.MoreVert, contentDescription = "Opzioni Google Drive")
+            Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.drive_options))
         }
         DropdownMenu(expanded = showCloudMenu, onDismissRequest = onDismissCloudMenu) {
             DropdownMenuItem(
-                text = { Text("Backup intera libreria musicale…") },
+                text = { Text(stringResource(R.string.drive_menu_backup_library)) },
                 onClick = { onDismissCloudMenu(); onBackupLibrary() },
                 leadingIcon = { Icon(Icons.Rounded.Cloud, contentDescription = null) },
             )
             DropdownMenuItem(
-                text = { Text("Backup file audio…") },
+                text = { Text(stringResource(R.string.drive_menu_backup_files)) },
                 onClick = { onDismissCloudMenu(); onBackupAudio() },
                 leadingIcon = { Icon(Icons.Rounded.Cloud, contentDescription = null) },
             )
             DropdownMenuItem(
-                text = { Text("Ripristina file audio…") },
+                text = { Text(stringResource(R.string.drive_menu_restore_files)) },
                 onClick = { onDismissCloudMenu(); onRestoreAudio() },
                 leadingIcon = { Icon(Icons.Rounded.FileDownload, contentDescription = null) },
             )
             if (autoAudioBackupEnabled) {
                 DropdownMenuItem(
-                    text = { Text("Disattiva backup automatico dei nuovi brani") },
+                    text = { Text(stringResource(R.string.drive_menu_disable_auto_backup)) },
                     onClick = { onDismissCloudMenu(); onDisableAutoAudioBackup() },
                 )
             }
             HorizontalDivider()
-            DropdownMenuItem(text = { Text("Scollega Drive") }, onClick = onDisconnect)
+            DropdownMenuItem(text = { Text(stringResource(R.string.drive_menu_disconnect)) },
+                onClick = onDisconnect)
         }
     }
 }
@@ -673,9 +693,13 @@ internal fun MusicPlaylistNavigation(
     val currentId = PlaylistSelection.resolveId(playlists, selectedId)
     val current = playlists.firstOrNull { it.playlistId == currentId } ?: return
     val canChoose = PlaylistUiPresentation.canChooseOtherPlaylist(playlists.size)
-    val availableText = PlaylistUiPresentation.availability(
-        available = availableCount, total = current.tracks.size,
-        analyzing = analyzing, needsVerification = needsVerification,
+    val availableText = stringResource(
+        when (PlaylistUiPresentation.availability(analyzing, needsVerification)) {
+            PlaylistAvailability.ANALYZING -> R.string.playlist_confirmed_checking
+            PlaylistAvailability.NEEDS_VERIFICATION -> R.string.playlist_confirmed_to_check
+            PlaylistAvailability.COMPLETE -> R.string.playlist_available
+        },
+        availableCount, current.tracks.size,
     )
     var showChooser by remember { mutableStateOf(false) }
     var showActions by remember(currentId) { mutableStateOf(false) }
@@ -717,7 +741,7 @@ internal fun MusicPlaylistNavigation(
                 modifier = Modifier.size(48.dp),
             ) {
                 Icon(
-                    Icons.Rounded.Add, contentDescription = "Modifica brani della playlist",
+                    Icons.Rounded.Add, contentDescription = stringResource(R.string.playlist_edit_tracks),
                     tint = MusicPalette.primary, modifier = Modifier.size(24.dp),
                 )
             }
@@ -728,8 +752,8 @@ internal fun MusicPlaylistNavigation(
             ) {
                 Icon(
                     Icons.Rounded.FolderOpen,
-                    contentDescription = if (canChoose) "Scegli un'altra playlist"
-                        else "Nessun'altra playlist disponibile",
+                    contentDescription = stringResource(
+                        if (canChoose) R.string.playlist_choose_other else R.string.playlist_no_other),
                     tint = if (canChoose) MusicPalette.muted else MusicPalette.subtle,
                     modifier = Modifier.size(23.dp),
                 )
@@ -741,7 +765,7 @@ internal fun MusicPlaylistNavigation(
                 ) {
                     Icon(
                         Icons.Rounded.MoreVert,
-                        contentDescription = "Opzioni della playlist",
+                        contentDescription = stringResource(R.string.playlist_options),
                     )
                 }
                 DropdownMenu(
@@ -749,14 +773,14 @@ internal fun MusicPlaylistNavigation(
                     onDismissRequest = { showActions = false },
                 ) {
                     PlaylistUiPresentation.playlistMenuOrder().forEach { command ->
-                        val actionName = when (command) {
-                            PlaylistMenuCommand.NEW_PLAYLIST -> "Nuova playlist"
-                            PlaylistMenuCommand.IMPORT -> "Importa"
-                            PlaylistMenuCommand.EXPORT -> "Esporta"
-                            PlaylistMenuCommand.RENAME -> "Rinomina"
-                            PlaylistMenuCommand.DELETE -> "Elimina"
-                            PlaylistMenuCommand.RELINK -> "Trova file"
-                        }
+                        val actionName = stringResource(when (command) {
+                            PlaylistMenuCommand.NEW_PLAYLIST -> R.string.playlist_new_title
+                            PlaylistMenuCommand.IMPORT -> R.string.playlist_menu_import
+                            PlaylistMenuCommand.EXPORT -> R.string.playlist_menu_export
+                            PlaylistMenuCommand.RENAME -> R.string.playlist_menu_rename
+                            PlaylistMenuCommand.DELETE -> R.string.playlist_menu_delete
+                            PlaylistMenuCommand.RELINK -> R.string.playlist_menu_relink
+                        })
                         val actionIcon = when (command) {
                             PlaylistMenuCommand.NEW_PLAYLIST -> Icons.Rounded.Add
                             PlaylistMenuCommand.IMPORT -> Icons.Rounded.FileDownload
@@ -795,13 +819,13 @@ internal fun MusicPlaylistNavigation(
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 24.dp),
             ) {
-                Text("Scegli la playlist", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.playlist_choose_title), style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(12.dp))
                 if (playlists.size >= 10) {
                     OutlinedTextField(
                         value = query, onValueChange = { query = it },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true, placeholder = { Text("Cerca playlist") },
+                        singleLine = true, placeholder = { Text(stringResource(R.string.playlist_search)) },
                         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     )
                     Spacer(Modifier.height(8.dp))
@@ -831,7 +855,7 @@ internal fun MusicPlaylistNavigation(
                                 if (playlist.playlistId == currentId) {
                                     Icon(
                                         Icons.Rounded.CheckCircle,
-                                        contentDescription = "Selezionata",
+                                        contentDescription = stringResource(R.string.playlist_selected),
                                         tint = MusicPalette.primary,
                                     )
                                 }
@@ -863,9 +887,9 @@ internal fun MusicPlaylistAddPicker(
         Row(Modifier.fillMaxWidth().heightIn(min = 60.dp),
             verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onCancel, enabled = !saving) {
-                Icon(Icons.Rounded.ArrowBack, contentDescription = "Annulla aggiunta brani")
+                Icon(Icons.Rounded.ArrowBack, contentDescription = stringResource(R.string.editor_cancel))
             }
-            Text("Modifica " + playlistName,
+            Text(stringResource(R.string.editor_title, playlistName),
                 modifier = Modifier.weight(1f),
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleLarge)
@@ -873,20 +897,20 @@ internal fun MusicPlaylistAddPicker(
         OutlinedTextField(
             value = query, onValueChange = onQuery,
             modifier = Modifier.fillMaxWidth(), singleLine = true,
-            placeholder = { Text("Cerca titolo o artista") },
+            placeholder = { Text(stringResource(R.string.editor_search)) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             trailingIcon = {
                 if (query.isNotEmpty()) IconButton(onClick = { onQuery("") }) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Cancella ricerca")
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_search))
                 }
             },
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            if (additions + removals == 0) "Seleziona o deseleziona i brani"
-            else "+" + additions + " aggiunte · -" + removals + " rimozioni",
+            if (additions + removals == 0) stringResource(R.string.editor_hint)
+            else stringResource(R.string.editor_changes, additions, removals),
             color = MusicPalette.muted, style = MaterialTheme.typography.labelMedium)
-        Text("Le voci mancanti o non verificate restano nella playlist.",
+        Text(stringResource(R.string.editor_keeps_missing),
             color = MusicPalette.subtle, style = MaterialTheme.typography.bodySmall)
         LazyColumn(
             modifier = Modifier.weight(1f),
@@ -894,7 +918,8 @@ internal fun MusicPlaylistAddPicker(
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             if (results.isEmpty()) item {
-                Text(if (query.isNotBlank()) "Nessun risultato" else "Nessun brano musicale indicizzato",
+                Text(stringResource(if (query.isNotBlank()) R.string.library_no_results_title
+                    else R.string.editor_no_music),
                     modifier = Modifier.padding(16.dp), color = MusicPalette.muted)
             }
             items(results, key = { it.uri }) { file ->
@@ -910,9 +935,10 @@ internal fun MusicPlaylistAddPicker(
                     PlaylistEditorRowState.UNCHANGED -> MusicPalette.surface
                 }
                 val rowLabel = when (rowState) {
-                    PlaylistEditorRowState.ALREADY_IN_PLAYLIST -> "Già in playlist"
-                    PlaylistEditorRowState.REMOVED -> "Rimossa"
-                    PlaylistEditorRowState.ADDED -> "Aggiunta"
+                    PlaylistEditorRowState.ALREADY_IN_PLAYLIST ->
+                        stringResource(R.string.editor_row_already_in)
+                    PlaylistEditorRowState.REMOVED -> stringResource(R.string.editor_row_removed)
+                    PlaylistEditorRowState.ADDED -> stringResource(R.string.editor_row_added)
                     PlaylistEditorRowState.UNCHANGED -> null
                 }
                 Surface(
@@ -928,7 +954,7 @@ internal fun MusicPlaylistAddPicker(
                         Column(Modifier.weight(1f)) {
                             Text(file.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.bodyMedium)
-                            Text(file.artist?.takeIf { it.isNotBlank() } ?: "Artista sconosciuto",
+                            Text(file.artist?.takeIf { it.isNotBlank() } ?: stringResource(R.string.unknown_artist),
                                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 color = MusicPalette.muted,
                                 style = MaterialTheme.typography.bodySmall)
@@ -943,7 +969,8 @@ internal fun MusicPlaylistAddPicker(
                             Spacer(Modifier.width(4.dp))
                         }
                         Icon(if (checked) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                            contentDescription = if (checked) "Selezionato" else "Non selezionato",
+                            contentDescription = stringResource(
+                                if (checked) R.string.editor_selected else R.string.editor_not_selected),
                             tint = if (checked) MusicPalette.primary else MusicPalette.subtle)
                     }
                 }
@@ -952,7 +979,7 @@ internal fun MusicPlaylistAddPicker(
         Button(
             onClick = onConfirm, enabled = (additions + removals) > 0 && !saving,
             modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp).heightIn(min = 48.dp),
-        ) { Text(if (saving) "Salvataggio" else "Salva modifiche") }
+        ) { Text(stringResource(if (saving) R.string.editor_saving else R.string.editor_save)) }
     }
 }
 
@@ -1056,14 +1083,17 @@ internal fun MusicPlaylistSummary(
     ) {
         Column(Modifier.padding(horizontal = 10.dp, vertical = 3.dp)) {
             if (unreadableCount > 0 && !analyzing) {
-                Text("$unreadableCount audio non leggibili · usa Trova file",
+                Text(pluralStringResource(R.plurals.playlist_unreadable_use_relink,
+                    unreadableCount, unreadableCount),
                     style = MaterialTheme.typography.labelSmall, color = MusicPalette.warning)
             }
             if (missingTitles.isNotEmpty()) {
                 TextButton(onClick = { showMissing = !showMissing },
                     modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(missingTitles.size.toString() + " mancanti · " +
-                        (if (showMissing) "Nascondi" else "Mostra dettagli"))
+                    Text(pluralStringResource(
+                        if (showMissing) R.plurals.playlist_missing_hide
+                        else R.plurals.playlist_missing_show,
+                        missingTitles.size, missingTitles.size))
                 }
                 if (showMissing) {
                     missingTitles.take(12).forEach { missing ->
@@ -1072,7 +1102,8 @@ internal fun MusicPlaylistSummary(
                             overflow = TextOverflow.Ellipsis)
                     }
                     if (missingTitles.size > 12) {
-                        Text("E altri " + (missingTitles.size - 12) + " non trovati",
+                        Text(pluralStringResource(R.plurals.playlist_missing_more,
+                            missingTitles.size - 12, missingTitles.size - 12),
                             style = MaterialTheme.typography.bodySmall,
                             color = MusicPalette.muted)
                     }
@@ -1108,7 +1139,7 @@ internal fun MusicPlaylistTrackRow(
                 Spacer(Modifier.height(3.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        artist?.takeIf { it.isNotBlank() } ?: "Artista sconosciuto",
+                        artist?.takeIf { it.isNotBlank() } ?: stringResource(R.string.unknown_artist),
                         modifier = Modifier.weight(1f), maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodySmall, color = MusicPalette.muted,
@@ -1122,13 +1153,13 @@ internal fun MusicPlaylistTrackRow(
                 // Keep exceptional match states visible without repeating "Disponibile".
                 when (PlaylistVerification.display(status, analyzing, verificationComplete)) {
                     VerificationDisplay.AVAILABLE -> Unit
-                    VerificationDisplay.ANALYZING -> Text("Analisi in corso",
+                    VerificationDisplay.ANALYZING -> Text(stringResource(R.string.match_analyzing),
                         color = MusicPalette.muted, style = MaterialTheme.typography.labelSmall)
-                    VerificationDisplay.REVIEW -> Text("Da verificare",
+                    VerificationDisplay.REVIEW -> Text(stringResource(R.string.match_review),
                         color = MusicPalette.warning, style = MaterialTheme.typography.labelSmall)
-                    VerificationDisplay.AMBIGUOUS -> Text("Ambiguo",
+                    VerificationDisplay.AMBIGUOUS -> Text(stringResource(R.string.match_ambiguous),
                         color = MusicPalette.warning, style = MaterialTheme.typography.labelSmall)
-                    VerificationDisplay.MISSING -> Text("Mancante",
+                    VerificationDisplay.MISSING -> Text(stringResource(R.string.match_missing),
                         color = MusicPalette.warning, style = MaterialTheme.typography.labelSmall)
                 }
             }
@@ -1136,12 +1167,12 @@ internal fun MusicPlaylistTrackRow(
         if (accessible) {
             IconButton(onClick = onQueue, modifier = Modifier.size(44.dp)) {
                 Icon(Icons.Rounded.QueueMusic,
-                    contentDescription = "Aggiungi " + title + " alla coda",
+                    contentDescription = stringResource(R.string.add_track_to_queue, title),
                     tint = MusicPalette.muted, modifier = Modifier.size(21.dp))
             }
         }
         IconButton(onClick = onRemove, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Rimuovi " + title + " dalla playlist",
+            Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.playlist_remove_track, title),
                 tint = MusicPalette.muted, modifier = Modifier.size(22.dp))
         }
     }

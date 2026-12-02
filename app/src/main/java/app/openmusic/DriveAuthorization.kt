@@ -24,7 +24,7 @@ internal fun rememberDriveAccess(
         val granted = result.grantedScopes.orEmpty()
         val access = result.accessToken.orEmpty()
         if (Scopes.DRIVE_APPFOLDER in granted && access.isNotBlank()) success(access)
-        else failure("Autorizzazione Drive appData non concessa")
+        else failure(context.getString(R.string.error_drive_appdata_not_granted))
     }
 
     val chooser = rememberLauncherForActivityResult(
@@ -32,11 +32,11 @@ internal fun rememberDriveAccess(
     ) { reply ->
         val intent = reply.data
         if (reply.resultCode != Activity.RESULT_OK || intent == null) {
-            failure("Autorizzazione cloud annullata")
+            failure(context.getString(R.string.error_cloud_authorization_cancelled))
         } else try {
             receive(client.getAuthorizationResultFromIntent(intent))
         } catch (_: Exception) {
-            failure("Autorizzazione Google Drive non riuscita")
+            failure(context.getString(R.string.error_drive_authorization_failed))
         }
     }
 
@@ -49,11 +49,11 @@ internal fun rememberDriveAccess(
                     val sender = result.pendingIntent?.intentSender
                     if (sender != null) chooser.launch(
                         IntentSenderRequest.Builder(sender).build())
-                    else failure("Account Google non disponibile")
+                    else failure(context.getString(R.string.error_google_account_unavailable))
                 } else receive(result)
             }
             .addOnFailureListener {
-                failure("Google Drive non disponibile: verifica autorizzazioni OAuth")
+                failure(context.getString(R.string.error_drive_unavailable_check_oauth))
             }
     }
 }
@@ -74,6 +74,6 @@ internal fun rememberDriveRevocation(
             .setScopes(listOf(Scope(Scopes.DRIVE_APPFOLDER))).build()
         client.revokeAccess(request)
             .addOnSuccessListener { success() }
-            .addOnFailureListener { failure("Impossibile scollegare Google Drive") }
+            .addOnFailureListener { failure(context.getString(R.string.error_drive_disconnect_failed)) }
     }
 }

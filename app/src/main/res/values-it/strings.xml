@@ -95,4 +95,403 @@
     <string name="queue_picker_empty">Nessun brano disponibile</string>
     <string name="queue_picker_insert">Inserisci nella coda</string>
     <string name="done">Fine</string>
+
+    <!-- Errors: audio backup and restore -->
+    <string name="error_connection_unavailable">Connessione non disponibile</string>
+    <string name="error_no_internet">Nessuna connessione internet</string>
+    <string name="error_metered_needs_consent">Rete a consumo: occorre il consenso esplicito</string>
+    <string name="error_backup_identity_not_saved">Impossibile salvare l\'identità del backup</string>
+    <string name="error_audio_name_unavailable">Nome file audio non disponibile</string>
+    <string name="error_audio_file_unavailable">File audio non disponibile</string>
+    <string name="error_audio_name_missing">Nome file audio assente</string>
+    <string name="error_select_with_android_picker">Selezionare file da Android SAF</string>
+    <string name="error_select_music_file">Selezionare un file musicale</string>
+    <string name="error_audio_unreadable">Audio non leggibile</string>
+    <string name="error_audio_empty">Audio vuoto</string>
+    <string name="error_original_file_unavailable">File originale non disponibile</string>
+    <string name="error_audio_changed_during_upload">Audio modificato durante upload</string>
+    <string name="error_audio_truncated_during_upload">Audio troncato durante upload</string>
+    <string name="error_backup_file_limit">Operazione limitata a %1$d file audio</string>
+    <string name="error_backup_folder_unavailable">Cartella backup non disponibile</string>
+    <string name="error_no_drive_backup_configured">Nessun backup Drive configurato</string>
+    <string name="error_remote_file_changed">Il file remoto è cambiato</string>
+    <string name="error_temporary_backup_corrupt">Backup temporaneo non integro</string>
+    <string name="error_destination_not_writable">Destinazione non scrivibile</string>
+    <string name="error_restore_not_verifiable">Impossibile verificare il ripristino</string>
+    <string name="error_restore_sha_mismatch">Verifica SHA-256 del file ripristinato fallita</string>
+    <string name="error_restore_limit">Ripristino limitato a 5000 brani per operazione</string>
+    <string name="error_choose_folder_with_android">Scegli una cartella con Android</string>
+    <string name="error_no_drive_backup">Nessun backup Drive disponibile</string>
+    <string name="error_drive_content_changed">Il contenuto Drive è cambiato, aggiorna l\'elenco</string>
+    <string name="error_destination_folder_inaccessible">Cartella destinazione non accessibile</string>
+    <string name="error_selected_folder_not_writable">Cartella selezionata non scrivibile</string>
+    <string name="error_restore_create_failed">Impossibile creare %1$s</string>
+    <string name="error_provider_returned_existing">Il provider ha restituito un documento già presente</string>
+    <string name="error_backup_account_mismatch">Account Drive diverso: backup non modificato</string>
+    <string name="error_auto_backup_not_disabled">Impossibile disattivare il backup automatico</string>
+    <string name="error_auto_backup_not_authorized">Backup automatico non autorizzato per questo account</string>
+    <string name="error_drive_storage_full">Spazio Google Drive esaurito</string>
+    <string name="error_drive_backup_http">Drive backup HTTP %1$d</string>
+    <string name="error_backup_folder_ambiguous">Più cartelle Open Music Audio Backup: scelta ambigua</string>
+    <string name="error_drive_invalid_range">Drive ha confermato un intervallo non valido</string>
+    <string name="error_remote_id_unconfirmed">ID file remoto non confermato</string>
+    <string name="error_drive_invalid_offset">Drive ha confermato un offset non valido</string>
+    <string name="error_drive_upload_not_accepted">Drive non ha accettato i dati di upload</string>
+    <string name="error_insufficient_local_storage">Spazio locale insufficiente</string>
+    <string name="error_audio_download_http">Download audio HTTP %1$d</string>
+    <string name="error_audio_download_oversized">Download audio più grande del previsto</string>
+    <string name="error_audio_download_sha_mismatch">L\'audio scaricato non corrisponde al suo SHA-256</string>
+    <string name="error_no_track_selected">Brano non selezionato</string>
+    <string name="error_no_folder_selected">Cartella non selezionata</string>
+
+    <!-- Errors: Google Drive playlist sync -->
+    <string name="error_cloud_journal_incompatible">Registro cloud incompatibile</string>
+    <string name="error_cloud_journal_too_large">Registro cloud troppo grande</string>
+    <string name="error_cloud_journal_invalid">Registro cloud non valido</string>
+    <string name="error_cloud_document_unknown">Documento cloud non riconosciuto</string>
+    <string name="error_cloud_metadata_missing">Metadati cloud mancanti</string>
+    <string name="error_cloud_version_unsupported">Versione cloud non supportata</string>
+    <string name="error_cloud_playlist_id_invalid">ID playlist cloud non valido</string>
+    <string name="error_cloud_revision_invalid">Revisione cloud non valida</string>
+    <string name="error_cloud_digest_invalid">Impronta cloud non valida</string>
+    <string name="error_cloud_history_too_complex">Cronologia cloud troppo articolata</string>
+    <string name="error_cloud_history_invalid">Cronologia cloud non valida</string>
+    <string name="error_local_snapshot_inconsistent">Snapshot locale incongruente</string>
+    <string name="error_cloud_deletion_invalid">Revisione di eliminazione non valida</string>
+    <string name="error_cloud_playlist_too_large">Playlist cloud troppo grande</string>
+    <string name="error_cloud_snapshot_unsupported">Snapshot cloud non supportato</string>
+    <string name="error_cloud_snapshot_altered">Snapshot cloud alterato o differente</string>
+    <string name="error_cloud_playlist_sha_mismatch">Impronta SHA-256 playlist cloud non corrispondente</string>
+    <string name="error_cloud_account_incompatible">Account cloud incompatibile</string>
+    <string name="error_cloud_identity_invalid">Identità cloud non valida</string>
+    <string name="error_drive_authorization_missing">Autorizzazione Google Drive assente</string>
+    <string name="error_drive_url_invalid">URL Drive non valido</string>
+    <string name="error_cloud_response_too_large">Risposta cloud troppo grande</string>
+    <string name="error_cloud_list_invalid">Elenco cloud non valido</string>
+    <string name="error_cloud_too_many_revisions">Troppe revisioni cloud</string>
+    <string name="error_cloud_id_invalid">Identificativo cloud non valido</string>
+    <string name="error_cloud_name_invalid">Nome cloud non valido</string>
+    <string name="error_playlist_metadata_too_large">Metadati playlist troppo grandi</string>
+    <string name="error_drive_http">Google Drive HTTP %1$d</string>
+    <string name="error_drive_http_retry">Google Drive HTTP %1$d · Riprova quando la rete è disponibile</string>
+    <string name="error_duplicate_local_playlist_ids">ID playlist locali duplicati</string>
+    <string name="error_cloud_revision_changed">La revisione cloud è cambiata: riprova</string>
+    <string name="error_cloud_new_changes">Nuove modifiche nel cloud: rileggi il conflitto</string>
+    <string name="error_cloud_history_incomplete">Cronologia cloud incompleta: richiede verifica manuale</string>
+    <string name="error_local_version_unavailable">Versione locale non disponibile</string>
+    <string name="error_local_deletion_unavailable">Eliminazione locale non disponibile</string>
+    <string name="error_local_version_to_copy_unavailable">Versione locale da duplicare non disponibile</string>
+    <string name="error_select_cloud_version">Seleziona una versione cloud</string>
+    <string name="error_resolution_outdated">Risoluzione non più applicabile</string>
+    <string name="error_cloud_multiple_identities">Più identità cloud: sincronizzazione bloccata</string>
+    <string name="error_cloud_account_changed">Account Google Drive diverso o dati cloud mancanti. Scollega prima l\'account.</string>
+    <string name="error_cloud_data_without_identity">Dati cloud senza identità: sincronizzazione bloccata</string>
+    <string name="error_cloud_identity_unconfirmed">Impossibile confermare identità cloud</string>
+    <string name="error_local_playlist_missing">Playlist locale assente</string>
+    <string name="error_revision_to_delete_missing">Revisione da eliminare assente</string>
+    <string name="error_playlist_missing">Playlist assente</string>
+    <string name="error_local_copy_missing">Copia locale assente</string>
+    <string name="error_cloud_document_invalid">Documento cloud non valido</string>
+    <string name="error_cloud_version_missing">Versione cloud assente</string>
+    <string name="error_cloud_revision_missing">Revisione cloud assente</string>
+    <string name="error_cloud_tombstone_missing">Tombstone cloud assente</string>
+
+    <!-- Errors: playlists and local storage -->
+    <string name="error_playlist_store_incompatible">Archivio playlist incompatibile</string>
+    <string name="error_deletion_log_too_large">Registro eliminazioni troppo grande</string>
+    <string name="error_deletion_log_duplicate">Registro eliminazioni duplicato</string>
+    <string name="error_active_and_deleted_overlap">Playlist attive ed eliminate sovrapposte</string>
+    <string name="error_playlist_too_large">Playlist troppo grande</string>
+    <string name="error_playlist_format_unsupported">Formato playlist non supportato</string>
+    <string name="error_playlist_id_or_name_invalid">ID o nome non valido</string>
+    <string name="error_playlist_too_many_tracks">Troppi brani nella playlist</string>
+    <string name="error_sha_invalid">SHA-256 non valido</string>
+    <string name="error_entry_id_invalid">entry_id non valido</string>
+    <string name="error_classification_store_incompatible">Archivio classificazioni incompatibile</string>
+    <string name="error_audio_not_accessible">Audio non accessibile</string>
+    <string name="error_audio_changed_during_analysis">Il file audio è cambiato durante l\'analisi</string>
+    <string name="error_track_not_accessible">Brano non accessibile</string>
+    <string name="error_playlist_not_found">Playlist non trovata</string>
+    <string name="error_playlist_changed_while_editing">Playlist modificata durante l\'editing: riapri</string>
+    <string name="error_document_unreadable">Documento non leggibile</string>
+    <string name="error_file_too_large">File troppo grande</string>
+    <string name="error_document_not_writable">Non è possibile scrivere il documento</string>
+    <string name="error_playlist_name_length">Inserisci un nome tra 1 e 160 caratteri</string>
+    <string name="error_playlist_name_duplicate">Esiste già una playlist con questo nome</string>
+
+    <!-- Errors: Google Drive authorization -->
+    <string name="error_drive_appdata_not_granted">Autorizzazione Drive appData non concessa</string>
+    <string name="error_cloud_authorization_cancelled">Autorizzazione cloud annullata</string>
+    <string name="error_drive_authorization_failed">Autorizzazione Google Drive non riuscita</string>
+    <string name="error_google_account_unavailable">Account Google non disponibile</string>
+    <string name="error_drive_unavailable_check_oauth">Google Drive non disponibile: verifica autorizzazioni OAuth</string>
+    <string name="error_drive_disconnect_failed">Impossibile scollegare Google Drive</string>
+    <string name="error_backup_drive_not_granted">Autorizzazione Drive per backup audio non concessa</string>
+    <string name="error_backup_authorization_cancelled">Autorizzazione backup audio annullata</string>
+    <string name="error_backup_authorization_failed">Autorizzazione backup audio non riuscita</string>
+    <string name="error_drive_account_unavailable">Account Drive non disponibile</string>
+    <string name="error_drive_backup_unavailable">Google Drive backup non disponibile</string>
+
+    <!-- Google Drive sync: names written into local data -->
+    <string name="cloud_local_copy_suffix">" (copia locale)"</string>
+    <string name="cloud_deleted_playlist_name">Playlist eliminata</string>
+
+    <!-- Common actions -->
+    <string name="cancel">Annulla</string>
+    <string name="save">Salva</string>
+    <string name="close">Chiudi</string>
+    <string name="track_untitled">Brano senza titolo</string>
+    <string name="track_generic">Brano</string>
+    <string name="file_unreadable">File non leggibile</string>
+
+    <!-- Playlists: messages -->
+    <string name="playlist_save_failed">Impossibile salvare: %1$s</string>
+    <string name="playlist_already_contains">Già presente in %1$s</string>
+    <string name="playlist_track_added">Aggiunto a %1$s</string>
+    <string name="playlist_track_added_sync">Aggiunto a %1$s · sincronizza Drive</string>
+    <string name="playlist_add_failed">Impossibile aggiungere: %1$s</string>
+    <string name="playlist_catalog_changed">Il catalogo audio è cambiato: riapri l\'editor</string>
+    <string name="playlist_saving">Verifica e salvataggio della playlist</string>
+    <string name="playlist_edit_saved">+%1$d / -%2$d brani · %3$s</string>
+    <string name="playlist_edit_saved_sync">+%1$d / -%2$d brani · %3$s · sincronizza Drive</string>
+    <string name="playlist_changes_not_saved">Modifiche non salvate: %1$s</string>
+    <string name="playlist_create_first">Crea prima una playlist nella scheda Playlist</string>
+    <string name="playlist_select">Seleziona una playlist</string>
+    <string name="playlist_importing">Importazione della playlist</string>
+    <string name="playlist_import_duplicate_id">Playlist con lo stesso ID già presente: nessuna sovrascrittura</string>
+    <string name="playlist_imported_reconciled">Importata %1$s · riconciliazione eseguita</string>
+    <string name="playlist_imported_scanning">Importata %1$s · scansione automatica</string>
+    <string name="playlist_import_failed">Importazione non riuscita: %1$s</string>
+    <string name="playlist_exporting">Esportazione della playlist</string>
+    <string name="playlist_exported">Playlist esportata</string>
+    <string name="playlist_export_failed">Esportazione non riuscita: %1$s</string>
+    <string name="playlist_name_invalid">Nome playlist non valido</string>
+    <string name="playlist_deleted">Eliminata «%1$s» · file audio intatti</string>
+    <string name="playlist_deleted_sync">Eliminata «%1$s» · file audio intatti · alla prossima sincronizzazione decidi su Drive</string>
+    <string name="playlist_delete_failed">Eliminazione non riuscita: %1$s</string>
+    <string name="playlist_name_unchanged">Nome invariato</string>
+    <string name="playlist_renamed">Playlist rinominata</string>
+    <string name="playlist_renamed_sync">Playlist rinominata · sincronizza Drive</string>
+    <string name="playlist_rename_failed">Rinomina non riuscita: %1$s</string>
+    <string name="local_storage_unreadable">Archivio locale non leggibile: %1$s</string>
+
+    <!-- SHA-256 verification -->
+    <string name="sha_verify_progress">Verifica SHA-256 · %1$d/%2$d · cache %3$d</string>
+    <string name="sha_verify_summary">SHA verificati %1$d/%2$d · audio non leggibili: %3$d</string>
+    <plurals name="analysis_unreadable">
+        <item quantity="one">Analisi completata con %1$d audio non leggibile</item>
+        <item quantity="other">Analisi completata con %1$d audio non leggibili</item>
+    </plurals>
+    <string name="sha_cache_not_saved">Cache SHA non salvata: la prossima analisi potrebbe rallentare</string>
+    <string name="sha_verify_track">Verifica SHA-256 del brano</string>
+    <string name="sha_verify_failed">Verifica SHA-256 fallita: %1$s</string>
+    <string name="sha_verify_retry">Riprova verifica</string>
+    <string name="sha_verify_running">Verifica SHA-256 in corso</string>
+    <string name="sha_checking">Verifica in corso</string>
+
+    <!-- Google Drive sync: messages -->
+    <string name="drive_syncing">Sincronizzazione Google Drive</string>
+    <string name="drive_conflict_choose">Conflitto Drive: scegli quale versione conservare</string>
+    <string name="drive_updated_pending">Drive aggiornato · altre playlist da sincronizzare: %1$d</string>
+    <string name="drive_no_changes">Drive · nessuna modifica</string>
+    <string name="drive_sync_result">Drive · %1$d revisioni inviate, %2$d ricevute, %3$d eliminate</string>
+    <string name="drive_sync_failed_retry">Sincronizzazione non riuscita · riprova</string>
+    <string name="drive_error">Drive: %1$s</string>
+    <string name="drive_sync_failed">sincronizzazione non riuscita</string>
+    <string name="drive_unavailable_retry">Drive non disponibile · riprova</string>
+    <string name="drive_disconnected">Account Google Drive scollegato · playlist locali intatte</string>
+    <string name="drive_local_disconnect_failed">Scollegamento locale non riuscito: %1$s</string>
+    <string name="drive_conflict_unresolved">Conflitto non risolto · sincronizza per riprovare</string>
+
+    <!-- Playlists: dialogs -->
+    <string name="playlist_delete_title">Eliminare «%1$s»?</string>
+    <string name="playlist_generic">playlist</string>
+    <string name="playlist_delete_message">La playlist verrà eliminata dal telefono, non i file musicali. L\'operazione non elimina alcun brano dal dispositivo.</string>
+    <string name="playlist_delete_message_cloud">La playlist verrà eliminata dal telefono, non i file musicali. La copia Drive resterà finché non decidi cosa mantenerne alla sincronizzazione.</string>
+    <string name="playlist_delete_confirm">Elimina playlist</string>
+    <string name="playlist_rename_title">Rinomina playlist</string>
+    <string name="playlist_current_name">Nome attuale: %1$s</string>
+    <string name="playlist_new_name">Nuovo nome</string>
+    <string name="playlist_new_title">Nuova playlist</string>
+    <string name="playlist_name_label">Nome playlist</string>
+    <string name="playlist_name_example">Es. Preferiti</string>
+    <string name="create">Crea</string>
+    <string name="playlist_choose_title">Scegli la playlist</string>
+    <string name="playlist_add_track_to">Aggiungi \"%1$s\" a:</string>
+    <string name="playlist_already_present">Già presente</string>
+    <plurals name="playlist_choose_add">
+        <item quantity="one">%1$d brano · Aggiungi</item>
+        <item quantity="other">%1$d brani · Aggiungi</item>
+    </plurals>
+    <string name="drive_disconnect_title">Scollegare Google Drive?</string>
+    <string name="drive_disconnect_message">Le playlist sul telefono e le revisioni già sincronizzate su Drive rimangono intatte. L\'autorizzazione verrà revocata.</string>
+    <string name="drive_disconnect_confirm">Scollega</string>
+
+    <!-- Playlists: tab -->
+    <string name="playlist_first_title">La tua prima playlist</string>
+    <string name="playlist_first_description">Crea una playlist o importa un file JSON.</string>
+    <string name="playlist_create">Crea playlist</string>
+    <string name="playlist_import">Importa playlist</string>
+    <string name="playlist_empty_title">Playlist vuota</string>
+    <string name="playlist_empty_description">Tocca per scegliere più brani dalla tua musica.</string>
+
+    <!-- Google Drive card and menu -->
+    <string name="drive_status_loading">Caricamento playlist</string>
+    <string name="drive_status_conflict">Conflitto: scegli una versione</string>
+    <string name="drive_status_error">Errore di sincronizzazione</string>
+    <string name="drive_status_disconnected">Non collegato</string>
+    <string name="drive_status_deletion_pending">Eliminazione playlist da confermare su Drive</string>
+    <string name="drive_status_missing_local">Playlist locali mancanti · verifica Drive</string>
+    <string name="drive_status_pending">Da sincronizzare</string>
+    <string name="drive_status_synced">Sincronizzato</string>
+    <string name="drive_status_description">Google Drive: %1$s. Mostra stato completo</string>
+    <string name="drive_status_title">Stato Google Drive</string>
+    <string name="drive_sync">Sincronizza Google Drive</string>
+    <string name="drive_connect">Collega Google Drive</string>
+    <string name="drive_options">Opzioni Google Drive</string>
+    <string name="drive_menu_backup_library">Backup intera libreria musicale…</string>
+    <string name="drive_menu_backup_files">Backup file audio…</string>
+    <string name="drive_menu_restore_files">Ripristina file audio…</string>
+    <string name="drive_menu_disable_auto_backup">Disattiva backup automatico dei nuovi brani</string>
+    <string name="drive_menu_disconnect">Scollega Drive</string>
+
+    <!-- Playlists: header, menu and chooser -->
+    <string name="playlist_available">%1$d / %2$d brani disponibili</string>
+    <string name="playlist_confirmed_checking">%1$d / %2$d confermati · verifica in corso</string>
+    <string name="playlist_confirmed_to_check">%1$d / %2$d confermati · da verificare</string>
+    <string name="playlist_edit_tracks">Modifica brani della playlist</string>
+    <string name="playlist_choose_other">Scegli un\'altra playlist</string>
+    <string name="playlist_no_other">Nessun\'altra playlist disponibile</string>
+    <string name="playlist_options">Opzioni della playlist</string>
+    <string name="playlist_menu_import">Importa</string>
+    <string name="playlist_menu_export">Esporta</string>
+    <string name="playlist_menu_rename">Rinomina</string>
+    <string name="playlist_menu_delete">Elimina</string>
+    <string name="playlist_menu_relink">Trova file</string>
+    <string name="playlist_search">Cerca playlist</string>
+    <string name="playlist_selected">Selezionata</string>
+
+    <!-- Playlists: track editor -->
+    <string name="editor_cancel">Annulla aggiunta brani</string>
+    <string name="editor_title">Modifica %1$s</string>
+    <string name="editor_search">Cerca titolo o artista</string>
+    <string name="editor_hint">Seleziona o deseleziona i brani</string>
+    <string name="editor_changes">+%1$d aggiunte · -%2$d rimozioni</string>
+    <string name="editor_keeps_missing">Le voci mancanti o non verificate restano nella playlist.</string>
+    <string name="editor_no_music">Nessun brano musicale indicizzato</string>
+    <string name="editor_row_already_in">Già in playlist</string>
+    <string name="editor_row_removed">Rimossa</string>
+    <string name="editor_row_added">Aggiunta</string>
+    <string name="editor_selected">Selezionato</string>
+    <string name="editor_not_selected">Non selezionato</string>
+    <string name="editor_saving">Salvataggio</string>
+    <string name="editor_save">Salva modifiche</string>
+
+    <!-- Playlists: tracks and match states -->
+    <plurals name="playlist_unreadable_use_relink">
+        <item quantity="one">%1$d audio non leggibile · usa Trova file</item>
+        <item quantity="other">%1$d audio non leggibili · usa Trova file</item>
+    </plurals>
+    <plurals name="playlist_missing_hide">
+        <item quantity="one">%1$d mancante · Nascondi</item>
+        <item quantity="other">%1$d mancanti · Nascondi</item>
+    </plurals>
+    <plurals name="playlist_missing_show">
+        <item quantity="one">%1$d mancante · Mostra dettagli</item>
+        <item quantity="other">%1$d mancanti · Mostra dettagli</item>
+    </plurals>
+    <plurals name="playlist_missing_more">
+        <item quantity="one">E altro %1$d non trovato</item>
+        <item quantity="other">E altri %1$d non trovati</item>
+    </plurals>
+    <string name="match_analyzing">Analisi in corso</string>
+    <string name="match_review">Da verificare</string>
+    <string name="match_ambiguous">Ambiguo</string>
+    <string name="match_missing">Mancante</string>
+    <string name="playlist_remove_track">Rimuovi %1$s dalla playlist</string>
+
+    <!-- Audio backup and restore -->
+    <string name="restore_saving_track">Verifica e salvataggio del brano</string>
+    <string name="restore_track_done">Brano ripristinato. Scansiona la libreria per ricollegare le playlist.</string>
+    <string name="restore_failed">Ripristino non riuscito: %1$s</string>
+    <string name="backup_preparing_selection">Preparazione backup selezionato</string>
+    <string name="backup_preparing_library">Preparazione libreria musicale</string>
+    <string name="backup_progress_files">Backup audio: %1$d/%2$d</string>
+    <string name="backup_progress_library">Backup libreria: %1$d/%2$d</string>
+    <string name="backup_done">Backup: %1$d caricati, %2$d già presenti</string>
+    <string name="backup_reading_remote">Lettura backup audio da Drive</string>
+    <string name="backup_remote_empty">Nessun audio salvato su Drive</string>
+    <string name="restore_downloading_track">Download e verifica del brano</string>
+    <string name="restore_library_running">Ripristino della libreria musicale</string>
+    <string name="restore_progress_library">Ripristino libreria: %1$d/%2$d</string>
+    <string name="restore_library_done">Ripristino: %1$d scaricati, %2$d già presenti. Scansiona la musica per ricollegare le playlist.</string>
+    <string name="transfer_interrupted">Trasferimento interrotto: i file già caricati restano su Drive</string>
+    <string name="messages_joined">%1$s. %2$s</string>
+    <string name="backup_failed">Backup audio: %1$s</string>
+    <string name="operation_failed">operazione non riuscita</string>
+    <string name="backup_select_max">Seleziona al massimo 40 file per backup</string>
+    <string name="backup_scan_first">Scansiona prima la libreria Musica</string>
+    <string name="backup_library_limit">Backup intera libreria limitato a 5000 brani per volta</string>
+    <string name="backup_auto_disabled">Caricamento automatico dei nuovi brani disattivato</string>
+
+    <!-- Audio backup and restore: dialogs -->
+    <string name="restore_offer_title">Scaricare la musica da Google Drive?</string>
+    <string name="restore_offer_message">Hai collegato Google Drive per le playlist. Vuoi cercare il backup della tua musica per scaricarlo anche su questo dispositivo? Nessun file sarà scaricato senza una seconda conferma.</string>
+    <string name="restore_offer_search">Cerca musica</string>
+    <string name="not_now">Non ora</string>
+    <string name="backup_library_title">Backup dell\'intera libreria</string>
+    <string name="backup_files_title">Backup audio su Google Drive</string>
+    <plurals name="backup_confirm_library">
+        <item quantity="one">Caricare %1$d file musicale della libreria nella cartella Drive visibile Open Music Audio Backup? I file già presenti con lo stesso SHA-256 non verranno duplicati. I file utilizzano lo spazio del tuo Google Drive.</item>
+        <item quantity="other">Caricare %1$d file musicali della libreria nella cartella Drive visibile Open Music Audio Backup? I file già presenti con lo stesso SHA-256 non verranno duplicati. I file utilizzano lo spazio del tuo Google Drive.</item>
+    </plurals>
+    <plurals name="backup_confirm_selected">
+        <item quantity="one">Caricare %1$d file musicale selezionato nella cartella Drive visibile Open Music Audio Backup? I file già presenti con lo stesso SHA-256 non verranno duplicati. I file utilizzano lo spazio del tuo Google Drive.</item>
+        <item quantity="other">Caricare %1$d file musicali selezionati nella cartella Drive visibile Open Music Audio Backup? I file già presenti con lo stesso SHA-256 non verranno duplicati. I file utilizzano lo spazio del tuo Google Drive.</item>
+    </plurals>
+    <string name="backup_auto_option">Carica automaticamente i nuovi brani quando apri o scansioni l\'app (solo Wi-Fi)</string>
+    <string name="backup_allow_metered">Consenti dati mobili o altre reti a consumo</string>
+    <string name="backup_upload">Carica file</string>
+    <string name="restore_one_title">Ripristina un brano</string>
+    <string name="restore_all">Ripristina tutti</string>
+    <string name="restore_all_title">Ripristina tutti i brani</string>
+    <plurals name="restore_all_confirm">
+        <item quantity="one">Scaricare %1$d file nella cartella Android selezionata? Le copie esistenti non verranno sovrascritte. Il download usa spazio locale e traffico dati.</item>
+        <item quantity="other">Scaricare %1$d file nella cartella Android selezionata? Le copie esistenti non verranno sovrascritte. Il download usa spazio locale e traffico dati.</item>
+    </plurals>
+    <string name="restore_allow_metered">Consenti anche reti mobili/a consumo</string>
+    <string name="restore_download_all">Scarica tutti</string>
+    <string name="transfer_title">Trasferimento audio</string>
+
+    <!-- Google Drive conflict dialog -->
+    <string name="conflict_reason_identity">Identità playlist incongruente</string>
+    <string name="conflict_reason_invalid_history">Cronologia remota non valida</string>
+    <string name="conflict_reason_concurrent">Modifiche concorrenti</string>
+    <string name="conflict_reason_missing_revisions">Revisioni cloud mancanti</string>
+    <string name="conflict_reason_checkpoint">Checkpoint cloud non corrispondente</string>
+    <string name="conflict_reason_deleted_on_drive">Eliminata su Drive; la copia sul telefono è ancora presente</string>
+    <string name="conflict_reason_deleted_on_phone">Eliminata sul telefono; la versione Drive esiste ancora</string>
+    <string name="conflict_reason_missing_history">Cronologia remota mancante</string>
+    <string name="conflict_reason_local_missing">Playlist locale assente</string>
+    <string name="conflict_reason_versions_differ">Versioni locali e cloud differenti</string>
+    <string name="conflict_title">Versioni diverse</string>
+    <string name="conflict_deleted_on_phone">Eliminata sul telefono · nessuna copia locale da sovrascrivere</string>
+    <string name="conflict_phone_version">Telefono · %1$s</string>
+    <plurals name="conflict_track_count">
+        <item quantity="one">%1$d brano</item>
+        <item quantity="other">%1$d brani</item>
+    </plurals>
+    <string name="conflict_dates_note">Date registrate dai dispositivi, non verificate. La versione più recente non viene scelta automaticamente.</string>
+    <string name="conflict_drive_versions">Versioni su Drive</string>
+    <string name="conflict_remote_deleted">Eliminata · %1$s</string>
+    <string name="conflict_remote_drive">Drive · %1$s</string>
+    <string name="conflict_version_number">Versione %1$d</string>
+    <string name="conflict_new_tracks">Nuovi: %1$s</string>
+    <string name="conflict_keep_local">Usa playlist del telefono</string>
+    <string name="conflict_keep_deleted">Conferma eliminazione anche su Drive</string>
+    <string name="conflict_accept_drive_deletion">Accetta eliminazione Drive</string>
+    <string name="conflict_use_drive">Ripristina versione Drive</string>
+    <string name="conflict_keep_both">Conserva entrambe</string>
+    <string name="conflict_history_check">Cronologia cloud da verificare: nessuna modifica verrà applicata.</string>
+    <string name="later">Più tardi</string>
 </resources>
