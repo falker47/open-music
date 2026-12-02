@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -40,7 +41,7 @@ internal fun EmbeddedLyricsPanel(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            "TESTO DAL FILE LOCALE",
+            stringResource(R.string.embedded_lyrics_header),
             style = MaterialTheme.typography.labelSmall,
             color = MusicPalette.muted,
         )

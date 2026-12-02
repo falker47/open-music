@@ -44,6 +44,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -300,7 +301,7 @@ private fun OpenMusicApp() {
 
     fun scan() {
         if (busy.isNotEmpty()) return
-        busy = "Lettura di tutti gli audio locali"
+        busy = context.getString(R.string.scan_busy)
         analysisJob = scope.launch {
             try {
                 val indexingStarted = android.os.SystemClock.elapsedRealtime()
@@ -328,14 +329,16 @@ private fun OpenMusicApp() {
                     hashCache.flush()
                     latestAnalysis = "Libreria: " + indexingMs + " ms · " +
                         found.size + " audio (nessuna playlist da verificare)"
-                    notifyUser("Indicizzati " + found.size + " file audio")
+                    notifyUser(context.resources.getQuantityString(
+                        R.plurals.scan_indexed, found.size, found.size))
                 }
                 scanGeneration++ // only a successfully completed scan triggers opted-in backup
             } catch (cancel: CancellationException) {
                 // Cancellation leaves entries unverified, never falsely missing.
                 throw cancel
             } catch (failure: Exception) {
-                notifyUser("Scansione non riuscita: " + (failure.localizedMessage ?: "errore"))
+                notifyUser(context.getString(R.string.scan_failed,
+                    failure.localizedMessage ?: context.getString(R.string.error_generic)))
             } finally {
                 busy = ""
             }
@@ -438,7 +441,7 @@ private fun OpenMusicApp() {
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
-        if (granted) scan() else notifyUser("Consenti l'accesso alla musica per leggere la libreria")
+        if (granted) scan() else notifyUser(context.getString(R.string.permission_audio_denied))
     }
 
     fun requestScan() {
@@ -453,7 +456,7 @@ private fun OpenMusicApp() {
         if (queue.isEmpty() || index !in queue.indices) return
         val controller = player
         if (controller == null) {
-            notifyUser("Player in connessione: riprova fra un momento")
+            notifyUser(context.getString(R.string.player_connecting_retry))
             return
         }
         val items = queue.map { file ->
@@ -478,7 +481,7 @@ private fun OpenMusicApp() {
 
     fun appendToQueue(file: AudioFile) {
         val controller = player ?: run {
-            notifyUser("Player in connessione")
+            notifyUser(context.getString(R.string.player_connecting))
             return
         }
         val item = MediaItem.Builder()
@@ -501,7 +504,7 @@ private fun OpenMusicApp() {
             PlaybackQueueCommands.command(PlaybackQueueCommands.SET_MODE),
             PlaybackQueueCommands.modeArgs(PlaybackQueueCommands.CUSTOM),
         )
-        notifyUser("Aggiunto alla coda: " + file.title)
+        notifyUser(context.getString(R.string.queue_added, file.title))
     }
 
     fun addToPlaylist(file: AudioFile, listId: String) {
@@ -668,22 +671,24 @@ private fun OpenMusicApp() {
                     manualKinds = updated
                     true
                 } catch (failure: Exception) {
-                    notifyUser("Classificazione non salvata: " +
-                        (failure.localizedMessage ?: "errore"))
+                    notifyUser(context.getString(R.string.classification_not_saved,
+                        failure.localizedMessage ?: context.getString(R.string.error_generic)))
                     false
                 }
             }
             if (!saved) return@launch
 
-            val message = if (music) "«" + file.title + "» aggiunta a Musica"
-                else "«" + file.title + "» spostata in Altri audio"
+            val message = context.getString(
+                if (music) R.string.classification_added_to_music
+                else R.string.classification_moved_to_other_audio, file.title)
             if (snackbar.showSnackbar(
-                    message, actionLabel = "Annulla", withDismissAction = true,
+                    message, actionLabel = context.getString(R.string.undo),
+                    withDismissAction = true,
                     duration = SnackbarDuration.Short,
                 ) == SnackbarResult.ActionPerformed) {
                 kindWriteMutex.withLock {
                     if (audioFiles.none { it.stamp() == item }) {
-                        notifyUser("Il file è cambiato: classificazione non ripristinata")
+                        notifyUser(context.getString(R.string.classification_file_changed))
                         return@withLock
                     }
                     val restored = AudioClassification.undoIfCurrent(
@@ -692,10 +697,10 @@ private fun OpenMusicApp() {
                     try {
                         withContext(Dispatchers.IO) { kindStorage.save(restored) }
                         manualKinds = restored
-                        notifyUser("Classificazione ripristinata: " + file.title)
+                        notifyUser(context.getString(R.string.classification_restored, file.title))
                     } catch (failure: Exception) {
-                        notifyUser("Annullamento non salvato: " +
-                            (failure.localizedMessage ?: "errore"))
+                        notifyUser(context.getString(R.string.undo_not_saved,
+                            failure.localizedMessage ?: context.getString(R.string.error_generic)))
                     }
                 }
             }
@@ -895,8 +900,9 @@ private fun OpenMusicApp() {
                     shuffleEnabled = queueMode == PlaybackQueueCommands.SHUFFLE
                 } catch (failure: Exception) {
                     scope.launch {
-                        snackbar.showSnackbar("Player non disponibile: " +
-                            (failure.localizedMessage ?: "errore di connessione"))
+                        snackbar.showSnackbar(context.getString(R.string.player_unavailable,
+                            failure.localizedMessage
+                                ?: context.getString(R.string.player_connection_error)))
                     }
                 }
             }
@@ -933,7 +939,8 @@ private fun OpenMusicApp() {
                         index = index,
                         mediaId = item.mediaId,
                         title = item.mediaMetadata.title?.toString()
-                            ?.takeIf { it.isNotBlank() } ?: ("Brano " + (index + 1)),
+                            ?.takeIf { it.isNotBlank() }
+                            ?: context.getString(R.string.queue_track_fallback, index + 1),
                         artist = item.mediaMetadata.artist?.toString().orEmpty(),
                         uri = item.localConfiguration?.uri?.toString(),
                     )
@@ -1195,21 +1202,21 @@ private fun OpenMusicApp() {
         }
         AlertDialog(
             onDismissRequest = { showQueuePicker = false },
-            title = { Text("Aggiungi alla coda") },
+            title = { Text(stringResource(R.string.queue_picker_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Row {
                         FilterChip(
                             selected = queuePickSource == 0,
                             onClick = { queuePickSource = 0 },
-                            label = { Text("Libreria") },
+                            label = { Text(stringResource(R.string.nav_library)) },
                         )
                         Spacer(Modifier.width(8.dp))
                         FilterChip(
                             selected = queuePickSource == 1,
                             enabled = playlists.isNotEmpty(),
                             onClick = { queuePickSource = 1 },
-                            label = { Text("Playlist") },
+                            label = { Text(stringResource(R.string.nav_playlists)) },
                         )
                     }
                     if (queuePickSource == 1) {
@@ -1228,11 +1235,11 @@ private fun OpenMusicApp() {
                         value = queuePickSearch,
                         onValueChange = { queuePickSearch = it },
                         singleLine = true,
-                        label = { Text("Cerca brano") },
+                        label = { Text(stringResource(R.string.queue_picker_search)) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     if (candidatesFiltered.isEmpty()) {
-                        Text("Nessun brano disponibile",
+                        Text(stringResource(R.string.queue_picker_empty),
                             style = MaterialTheme.typography.bodySmall, color = Muted)
                     } else LazyColumn(Modifier.heightIn(max = 360.dp)) {
                         items(candidatesFiltered.size) { index ->
@@ -1251,14 +1258,17 @@ private fun OpenMusicApp() {
                                         overflow = TextOverflow.Ellipsis,
                                         color = Muted, style = MaterialTheme.typography.bodySmall)
                                 }
-                                Icon(Icons.Rounded.Add, contentDescription = "Inserisci nella coda")
+                                Icon(Icons.Rounded.Add,
+                                    contentDescription = stringResource(R.string.queue_picker_insert))
                             }
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showQueuePicker = false }) { Text("Fine") }
+                TextButton(onClick = { showQueuePicker = false }) {
+                    Text(stringResource(R.string.done))
+                }
             },
         )
     }
@@ -1476,7 +1486,10 @@ private fun OpenMusicApp() {
                         value = search, onValueChange = { search = it },
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         textStyle = MaterialTheme.typography.bodyMedium,
-                        placeholder = { Text("Cerca brano o artista", style = MaterialTheme.typography.bodyMedium) },
+                        placeholder = {
+                            Text(stringResource(R.string.library_search_placeholder),
+                                style = MaterialTheme.typography.bodyMedium)
+                        },
                         leadingIcon = {
                             Icon(androidx.compose.material.icons.Icons.Rounded.Search,
                                 contentDescription = null)
@@ -1485,7 +1498,7 @@ private fun OpenMusicApp() {
                             if (search.isNotEmpty()) {
                                 IconButton(onClick = { search = "" }) {
                                     Icon(androidx.compose.material.icons.Icons.Rounded.Close,
-                                        contentDescription = "Cancella ricerca")
+                                        contentDescription = stringResource(R.string.clear_search))
                                 }
                             }
                         },
@@ -1494,13 +1507,18 @@ private fun OpenMusicApp() {
                     Spacer(Modifier.height(12.dp))
                     if (filtered.isEmpty()) {
                         MusicEmptyState(
-                            title = if (search.isNotBlank()) "Nessun risultato" else "La libreria è vuota",
-                            description = if (search.isNotBlank()) "Prova un altro titolo o artista."
+                            title = stringResource(
+                                if (search.isNotBlank()) R.string.library_no_results_title
+                                else R.string.library_empty_title),
+                            description = stringResource(
+                                if (search.isNotBlank()) R.string.library_no_results_description
                                 else if (onlyMusic && audioFiles.isNotEmpty())
-                                    "Nessun brano classificato come musica. Prova «Altri audio»."
-                                else "Consenti l'accesso e aggiorna per trovare i tuoi brani.",
+                                    R.string.library_no_music_description
+                                else R.string.library_empty_description),
                             icon = androidx.compose.material.icons.Icons.Rounded.LibraryMusic,
-                            buttonLabel = if (search.isNotBlank()) "Cancella ricerca" else "Scansiona dispositivo",
+                            buttonLabel = stringResource(
+                                if (search.isNotBlank()) R.string.clear_search
+                                else R.string.scan_device),
                             onAction = { if (search.isNotBlank()) search = "" else requestScan() },
                         )
                     } else {

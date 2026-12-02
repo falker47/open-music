@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italiano: stesse chiavi di values/strings.xml (LocaleResourcesTest). -->
+<resources>
+    <!-- Navigazione -->
+    <string name="nav_library">Libreria</string>
+    <string name="nav_playlists">Playlist</string>
+
+    <!-- Intestazione della libreria, scansione e permesso audio -->
+    <string name="open_queue">Apri la coda</string>
+    <string name="scan_device">Scansiona dispositivo</string>
+    <string name="scan_busy">Lettura di tutti gli audio locali</string>
+    <string name="cancel_analysis">Annulla analisi</string>
+    <plurals name="scan_indexed">
+        <item quantity="one">Indicizzato %1$d file audio</item>
+        <item quantity="many">Indicizzati %1$d file audio</item>
+        <item quantity="other">Indicizzati %1$d file audio</item>
+    </plurals>
+    <string name="scan_failed">Scansione non riuscita: %1$s</string>
+    <string name="error_generic">errore</string>
+    <string name="permission_audio_denied">Consenti l\'accesso alla musica per leggere la libreria</string>
+
+    <!-- Musica / Altri audio -->
+    <string name="category_music">Musica (%1$d)</string>
+    <string name="category_other_audio">Altri audio (%1$d)</string>
+
+    <!-- Ricerca e libreria vuota -->
+    <string name="library_search_placeholder">Cerca brano o artista</string>
+    <string name="clear_search">Cancella ricerca</string>
+    <string name="library_no_results_title">Nessun risultato</string>
+    <string name="library_no_results_description">Prova un altro titolo o artista.</string>
+    <string name="library_empty_title">La libreria è vuota</string>
+    <string name="library_no_music_description">Nessun brano classificato come musica. Prova «Altri audio».</string>
+    <string name="library_empty_description">Consenti l\'accesso e aggiorna per trovare i tuoi brani.</string>
+
+    <!-- Riga del brano -->
+    <string name="unknown_artist">Artista sconosciuto</string>
+    <string name="artwork_description">Copertina del brano</string>
+    <string name="artwork_unavailable">Copertina non disponibile</string>
+    <string name="move_to_other_audio">Sposta %1$s in Altri audio</string>
+    <string name="move_to_music">Sposta %1$s in Musica</string>
+    <string name="add_track_to_queue">Aggiungi %1$s alla coda</string>
+    <string name="add_track_to_playlist">Aggiungi %1$s a una playlist</string>
+
+    <!-- Classificazione manuale -->
+    <string name="classification_added_to_music">«%1$s» aggiunta a Musica</string>
+    <string name="classification_moved_to_other_audio">«%1$s» spostata in Altri audio</string>
+    <string name="classification_not_saved">Classificazione non salvata: %1$s</string>
+    <string name="classification_file_changed">Il file è cambiato: classificazione non ripristinata</string>
+    <string name="classification_restored">Classificazione ripristinata: %1$s</string>
+    <string name="undo">Annulla</string>
+    <string name="undo_not_saved">Annullamento non salvato: %1$s</string>
+
+    <!-- Player (mini e completo) -->
+    <string name="player_connecting">Player in connessione</string>
+    <string name="player_connecting_retry">Player in connessione: riprova fra un momento</string>
+    <string name="player_unavailable">Player non disponibile: %1$s</string>
+    <string name="player_connection_error">errore di connessione</string>
+    <string name="previous_track">Brano precedente</string>
+    <string name="next_track">Brano successivo</string>
+    <string name="play">Riproduci</string>
+    <string name="pause">Pausa</string>
+    <string name="now_playing_close">Chiudi In riproduzione</string>
+    <string name="now_playing_header">IN RIPRODUZIONE</string>
+    <string name="show_artwork">Copertina</string>
+    <string name="show_lyrics">Testo</string>
+    <string name="embedded_lyrics_header">TESTO DAL FILE LOCALE</string>
+    <string name="repeat_one_enable">Ripeti questa canzone</string>
+    <string name="repeat_one_disable">Disattiva ripetizione brano</string>
+    <string name="shuffle_enable">Attiva riproduzione casuale</string>
+    <string name="shuffle_disable">Disattiva riproduzione casuale</string>
+    <string name="open_play_queue">Apri la coda di riproduzione</string>
+
+    <!-- Coda, riproduzione casuale e ripetizione -->
+    <string name="queue_title">Coda</string>
+    <string name="queue_mode_shuffle">Casuale · ordine effettivo</string>
+    <string name="queue_mode_playlist">Dalla playlist</string>
+    <string name="queue_mode_custom">Personalizzata</string>
+    <string name="queue_mode_library">Dalla libreria</string>
+    <string name="queue_add">Aggiungi</string>
+    <string name="queue_close">Chiudi coda</string>
+    <string name="queue_repeat_one_hint">Ripeti brano attivo · i prossimi restano in attesa</string>
+    <string name="queue_drag_hint">Tieni premuto un brano per trascinarlo</string>
+    <string name="queue_empty">Coda vuota · aggiungi brani dalla libreria o dalle playlist</string>
+    <string name="queue_next">Prossimo</string>
+    <string name="queue_current_track">Brano corrente</string>
+    <string name="queue_move_up">Sposta sopra %1$s</string>
+    <string name="queue_move_down">Sposta sotto %1$s</string>
+    <string name="queue_remove">Rimuovi dalla coda %1$s</string>
+    <string name="queue_added">Aggiunto alla coda: %1$s</string>
+    <string name="queue_track_fallback">Brano %1$d</string>
+
+    <!-- Finestra «Aggiungi alla coda» -->
+    <string name="queue_picker_title">Aggiungi alla coda</string>
+    <string name="queue_picker_search">Cerca brano</string>
+    <string name="queue_picker_empty">Nessun brano disponibile</string>
+    <string name="queue_picker_insert">Inserisci nella coda</string>
+    <string name="done">Fine</string>
+</resources>
