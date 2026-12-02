@@ -75,6 +75,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -233,12 +234,12 @@ internal fun MusicArt(
         if (picture != null) {
             Image(
                 bitmap = picture!!,
-                contentDescription = "Copertina del brano",
+                contentDescription = stringResource(R.string.artwork_description),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
-            Icon(Icons.Rounded.MusicNote, contentDescription = "Copertina non disponibile",
+            Icon(Icons.Rounded.MusicNote, contentDescription = stringResource(R.string.artwork_unavailable),
                 modifier = Modifier.fillMaxSize(0.42f), tint = MusicPalette.primary)
         }
     }
@@ -248,7 +249,7 @@ internal fun MusicArt(
 internal fun MusicBrandIdentity(modifier: Modifier = Modifier) {
     Image(
         painter = painterResource(R.drawable.open_music_wordmark_vector),
-        contentDescription = "Open Music",
+        contentDescription = stringResource(R.string.app_brand_name),
         modifier = modifier.height(38.dp),
         contentScale = ContentScale.Fit,
         alignment = Alignment.CenterStart,
@@ -267,10 +268,10 @@ internal fun MusicHeader(
         MusicBrandIdentity(Modifier.weight(1f))
         Spacer(Modifier.width(12.dp))
         IconButton(onClick = onQueue, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Rounded.QueueMusic, contentDescription = "Apri la coda")
+            Icon(Icons.Rounded.QueueMusic, contentDescription = stringResource(R.string.open_queue))
         }
         IconButton(onClick = onScan, enabled = enabled, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Rounded.Refresh, contentDescription = "Scansiona dispositivo",
+            Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.scan_device),
                 tint = MusicPalette.primary, modifier = Modifier.size(24.dp))
         }
         AboutButton(onClick = onAbout)
@@ -498,12 +499,12 @@ internal fun MusicBottomNavigation(tab: Int, onTab: (Int) -> Unit) {
         ) {
             NavigationDestination(
                 modifier = Modifier.weight(1f), selected = tab == 0,
-                title = "Libreria", icon = Icons.Rounded.LibraryMusic,
+                title = stringResource(R.string.nav_library), icon = Icons.Rounded.LibraryMusic,
                 onClick = { onTab(0) },
             )
             NavigationDestination(
                 modifier = Modifier.weight(1f), selected = tab == 1,
-                title = "Playlist", icon = Icons.Rounded.PlaylistPlay,
+                title = stringResource(R.string.nav_playlists), icon = Icons.Rounded.PlaylistPlay,
                 onClick = { onTab(1) },
             )
         }
@@ -549,7 +550,7 @@ internal fun MusicBusyIndicator(message: String, onCancel: (() -> Unit)? = null)
             Text(message, color = MusicPalette.muted, style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.weight(1f))
             if (onCancel != null) {
-                TextButton(onClick = onCancel) { Text("Annulla analisi") }
+                TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel_analysis)) }
             }
         }
     }
@@ -644,7 +645,8 @@ internal fun MusicLibraryCategoryTabs(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        if (isMusic) "Musica ($musicCount)" else "Altri audio ($otherCount)",
+                        if (isMusic) stringResource(R.string.category_music, musicCount)
+                        else stringResource(R.string.category_other_audio, otherCount),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (selected) MusicPalette.text else MusicPalette.muted,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -978,7 +980,8 @@ internal fun MusicTrackRow(
                 Spacer(Modifier.height(3.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        file.artist?.takeIf { it.isNotBlank() } ?: "Artista sconosciuto",
+                        file.artist?.takeIf { it.isNotBlank() }
+                            ?: stringResource(R.string.unknown_artist),
                         modifier = Modifier.weight(1f), color = MusicPalette.muted,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -998,12 +1001,12 @@ internal fun MusicTrackRow(
             horizontalArrangement = Arrangement.spacedBy(0.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val moveDescription = stringResource(
+                if (inMusic) R.string.move_to_other_audio else R.string.move_to_music, file.title)
             IconButton(
                 onClick = onToggleMusic,
                 modifier = Modifier.size(40.dp).semantics {
-                    contentDescription = if (inMusic)
-                        "Sposta " + file.title + " in Altri audio"
-                    else "Sposta " + file.title + " in Musica"
+                    contentDescription = moveDescription
                 },
             ) {
                 // The arrow almost touches the destination icon.
@@ -1027,12 +1030,12 @@ internal fun MusicTrackRow(
             }
             IconButton(onClick = onQueue, modifier = Modifier.size(40.dp)) {
                 Icon(Icons.Rounded.QueueMusic,
-                    contentDescription = "Aggiungi " + file.title + " alla coda",
+                    contentDescription = stringResource(R.string.add_track_to_queue, file.title),
                     tint = MusicPalette.muted, modifier = Modifier.size(21.dp).offset(x = 4.dp))
             }
             IconButton(onClick = onAdd, modifier = Modifier.size(40.dp)) {
                 Icon(Icons.Rounded.Add,
-                    contentDescription = "Aggiungi " + file.title + " a una playlist",
+                    contentDescription = stringResource(R.string.add_track_to_playlist, file.title),
                     tint = MusicPalette.primary,
                     modifier = Modifier.size(25.dp))
             }
@@ -1249,22 +1252,25 @@ internal fun MusicMiniPlayer(
                     Column(Modifier.weight(1f)) {
                         Text(title, style = MaterialTheme.typography.titleMedium,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(artist.ifBlank { "Artista sconosciuto" },
+                        Text(artist.ifBlank { stringResource(R.string.unknown_artist) },
                             color = MusicPalette.muted, style = MaterialTheme.typography.bodySmall,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 IconButton(onClick = onPrevious, modifier = Modifier.size(42.dp)) {
-                    Icon(Icons.Rounded.SkipPrevious, contentDescription = "Brano precedente",
+                    Icon(Icons.Rounded.SkipPrevious,
+                        contentDescription = stringResource(R.string.previous_track),
                         tint = MusicPalette.text, modifier = Modifier.size(25.dp))
                 }
                 IconButton(onClick = onPlayPause, modifier = Modifier.size(44.dp)) {
                     Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = if (playing) "Pausa" else "Riproduci",
+                        contentDescription = stringResource(
+                            if (playing) R.string.pause else R.string.play),
                         tint = MusicPalette.primary, modifier = Modifier.size(30.dp))
                 }
                 IconButton(onClick = onNext, modifier = Modifier.size(42.dp)) {
-                    Icon(Icons.Rounded.SkipNext, contentDescription = "Brano successivo",
+                    Icon(Icons.Rounded.SkipNext,
+                        contentDescription = stringResource(R.string.next_track),
                         tint = MusicPalette.text, modifier = Modifier.size(25.dp))
                 }
             }
@@ -1319,16 +1325,18 @@ internal fun MusicNowPlaying(
             Box(Modifier.fillMaxWidth().height(48.dp)) {
                 IconButton(onClick = onClose, modifier = Modifier.align(Alignment.CenterStart)) {
                     Icon(Icons.Rounded.KeyboardArrowDown,
-                        contentDescription = "Chiudi In riproduzione",
+                        contentDescription = stringResource(R.string.now_playing_close),
                         tint = MusicPalette.text, modifier = Modifier.size(28.dp))
                 }
-                Text("IN RIPRODUZIONE", modifier = Modifier.align(Alignment.Center),
+                Text(stringResource(R.string.now_playing_header),
+                    modifier = Modifier.align(Alignment.Center),
                     style = MaterialTheme.typography.labelSmall, letterSpacing = 1.sp,
                     color = MusicPalette.muted)
                 if (embeddedLyrics != null) {
                     TextButton(onClick = { showEmbeddedLyrics = !showEmbeddedLyrics },
                         modifier = Modifier.align(Alignment.CenterEnd)) {
-                        Text(if (showEmbeddedLyrics) "Copertina" else "Testo")
+                        Text(stringResource(
+                            if (showEmbeddedLyrics) R.string.show_artwork else R.string.show_lyrics))
                     }
                 }
             }
@@ -1362,7 +1370,7 @@ internal fun MusicNowPlaying(
                         Text(title, style = MaterialTheme.typography.headlineSmall,
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.height(4.dp))
-                        Text(artist.ifBlank { "Artista sconosciuto" },
+                        Text(artist.ifBlank { stringResource(R.string.unknown_artist) },
                             color = MusicPalette.text, style = MaterialTheme.typography.bodyLarge,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (album.isNotBlank()) {
@@ -1405,8 +1413,9 @@ internal fun MusicNowPlaying(
                                 Icon(
                                     if (repeatOneEnabled) Icons.Rounded.RepeatOne
                                     else Icons.Rounded.Repeat,
-                                    contentDescription = if (repeatOneEnabled)
-                                        "Disattiva ripetizione brano" else "Ripeti questa canzone",
+                                    contentDescription = stringResource(
+                                        if (repeatOneEnabled) R.string.repeat_one_disable
+                                        else R.string.repeat_one_enable),
                                     tint = if (repeatOneEnabled) MusicPalette.primary
                                         else MusicPalette.muted,
                                     modifier = Modifier.size(27.dp))
@@ -1414,15 +1423,15 @@ internal fun MusicNowPlaying(
                             IconButton(onClick = onOpenQueue, enabled = queueSize > 0,
                                 modifier = Modifier.size(topButtonSize)) {
                                 Icon(Icons.Rounded.QueueMusic,
-                                    contentDescription = "Apri la coda di riproduzione",
+                                    contentDescription = stringResource(R.string.open_play_queue),
                                     tint = MusicPalette.primary, modifier = Modifier.size(30.dp))
                             }
                             IconButton(onClick = onToggleShuffle,
                                 modifier = Modifier.size(topButtonSize)) {
                                 Icon(Icons.Rounded.Shuffle,
-                                    contentDescription = if (shuffleEnabled)
-                                        "Disattiva riproduzione casuale"
-                                        else "Attiva riproduzione casuale",
+                                    contentDescription = stringResource(
+                                        if (shuffleEnabled) R.string.shuffle_disable
+                                        else R.string.shuffle_enable),
                                     tint = if (shuffleEnabled) MusicPalette.primary
                                         else MusicPalette.muted,
                                     modifier = Modifier.size(27.dp))
@@ -1435,7 +1444,7 @@ internal fun MusicNowPlaying(
                                 .size(skipButtonSize),
                         ) {
                             Icon(Icons.Rounded.SkipPrevious,
-                                contentDescription = "Brano precedente",
+                                contentDescription = stringResource(R.string.previous_track),
                                 tint = MusicPalette.text, modifier = Modifier.size(52.dp))
                         }
                         FilledIconButton(
@@ -1447,7 +1456,8 @@ internal fun MusicNowPlaying(
                                 contentColor = MusicPalette.primaryDark),
                         ) {
                             Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                contentDescription = if (playing) "Pausa" else "Riproduci",
+                                contentDescription = stringResource(
+                                    if (playing) R.string.pause else R.string.play),
                                 modifier = Modifier.size(41.dp))
                         }
                         IconButton(
@@ -1458,7 +1468,7 @@ internal fun MusicNowPlaying(
                                 .size(skipButtonSize),
                         ) {
                             Icon(Icons.Rounded.SkipNext,
-                                contentDescription = "Brano successivo",
+                                contentDescription = stringResource(R.string.next_track),
                                 tint = MusicPalette.text, modifier = Modifier.size(52.dp))
                         }
                     }
@@ -1502,14 +1512,15 @@ internal fun MusicQueueSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Coda", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.queue_title),
+                        style = MaterialTheme.typography.titleLarge)
                     Text(
-                        when (queueMode) {
-                            PlaybackQueueCommands.SHUFFLE -> "Casuale · ordine effettivo"
-                            PlaybackQueueCommands.PLAYLIST -> "Dalla playlist"
-                            PlaybackQueueCommands.CUSTOM -> "Personalizzata"
-                            else -> "Dalla libreria"
-                        },
+                        stringResource(when (queueMode) {
+                            PlaybackQueueCommands.SHUFFLE -> R.string.queue_mode_shuffle
+                            PlaybackQueueCommands.PLAYLIST -> R.string.queue_mode_playlist
+                            PlaybackQueueCommands.CUSTOM -> R.string.queue_mode_custom
+                            else -> R.string.queue_mode_library
+                        }),
                         style = MaterialTheme.typography.bodySmall,
                         color = MusicPalette.muted,
                     )
@@ -1518,26 +1529,27 @@ internal fun MusicQueueSheet(
                     Icon(Icons.Rounded.Add, contentDescription = null,
                         modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(3.dp))
-                    Text("Aggiungi")
+                    Text(stringResource(R.string.queue_add))
                 }
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Chiudi coda")
+                    Icon(Icons.Rounded.Close,
+                        contentDescription = stringResource(R.string.queue_close))
                 }
             }
             if (repeatOneEnabled && upcoming.isNotEmpty()) {
-                Text("Ripeti brano attivo · i prossimi restano in attesa",
+                Text(stringResource(R.string.queue_repeat_one_hint),
                     modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = MusicPalette.muted)
             }
             if (upcoming.size > 1) {
-                Text("Tieni premuto un brano per trascinarlo",
+                Text(stringResource(R.string.queue_drag_hint),
                     modifier = Modifier.padding(vertical = 4.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = MusicPalette.muted)
             }
             if (upcoming.isEmpty()) {
-                Text("Coda vuota · aggiungi brani dalla libreria o dalle playlist",
+                Text(stringResource(R.string.queue_empty),
                     modifier = Modifier.padding(vertical = 22.dp),
                     style = MaterialTheme.typography.bodyMedium, color = MusicPalette.muted)
             } else {
@@ -1623,18 +1635,18 @@ internal fun MusicQueueSheet(
                                         else MusicPalette.text,
                                 )
                                 Text(
-                                    item.artist.ifBlank { "Artista sconosciuto" },
+                                    item.artist.ifBlank { stringResource(R.string.unknown_artist) },
                                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MusicPalette.muted,
                                 )
-                                if (position == 1) Text("Prossimo",
+                                if (position == 1) Text(stringResource(R.string.queue_next),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MusicPalette.primary)
                             }
                             if (current) {
                                 Icon(Icons.Rounded.PlayArrow,
-                                    contentDescription = "Brano corrente",
+                                    contentDescription = stringResource(R.string.queue_current_track),
                                     tint = MusicPalette.primary)
                             } else {
                                 // Accessible alternatives to drag-and-drop. These also make
@@ -1645,7 +1657,8 @@ internal fun MusicQueueSheet(
                                     modifier = Modifier.size(36.dp),
                                 ) {
                                     Icon(Icons.Rounded.ArrowUpward,
-                                        contentDescription = "Sposta sopra " + item.title,
+                                        contentDescription = stringResource(
+                                            R.string.queue_move_up, item.title),
                                         modifier = Modifier.size(18.dp))
                                 }
                                 IconButton(
@@ -1654,7 +1667,8 @@ internal fun MusicQueueSheet(
                                     modifier = Modifier.size(36.dp),
                                 ) {
                                     Icon(Icons.Rounded.ArrowDownward,
-                                        contentDescription = "Sposta sotto " + item.title,
+                                        contentDescription = stringResource(
+                                            R.string.queue_move_down, item.title),
                                         modifier = Modifier.size(18.dp))
                                 }
                                 IconButton(
@@ -1662,7 +1676,8 @@ internal fun MusicQueueSheet(
                                     modifier = Modifier.size(40.dp),
                                 ) {
                                     Icon(Icons.Rounded.DeleteOutline,
-                                        contentDescription = "Rimuovi dalla coda " + item.title,
+                                        contentDescription = stringResource(
+                                            R.string.queue_remove, item.title),
                                         modifier = Modifier.size(20.dp))
                                 }
                             }

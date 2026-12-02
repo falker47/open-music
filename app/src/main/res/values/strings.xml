@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English is the default language. Every key needs the same key in values-it/strings.xml
+     (LocaleResourcesTest). Playlist, Google Drive and backup texts arrive with F5 (#12). -->
+<resources>
+    <string name="app_brand_name" translatable="false">Open Music</string>
+
+    <!-- Navigation -->
+    <string name="nav_library">Library</string>
+    <string name="nav_playlists">Playlists</string>
+
+    <!-- Library header, scan and audio permission -->
+    <string name="open_queue">Open queue</string>
+    <string name="scan_device">Scan device</string>
+    <string name="scan_busy">Reading all local audio</string>
+    <string name="cancel_analysis">Cancel analysis</string>
+    <plurals name="scan_indexed">
+        <item quantity="one">Indexed %1$d audio file</item>
+        <item quantity="other">Indexed %1$d audio files</item>
+    </plurals>
+    <string name="scan_failed">Scan failed: %1$s</string>
+    <string name="error_generic">error</string>
+    <string name="permission_audio_denied">Allow access to music to read your library</string>
+
+    <!-- Music / Other audio -->
+    <string name="category_music">Music (%1$d)</string>
+    <string name="category_other_audio">Other audio (%1$d)</string>
+
+    <!-- Search and empty library -->
+    <string name="library_search_placeholder">Search track or artist</string>
+    <string name="clear_search">Clear search</string>
+    <string name="library_no_results_title">No results</string>
+    <string name="library_no_results_description">Try another title or artist.</string>
+    <string name="library_empty_title">Your library is empty</string>
+    <string name="library_no_music_description">No tracks are classified as music. Try “Other audio”.</string>
+    <string name="library_empty_description">Allow access and refresh to find your tracks.</string>
+
+    <!-- Track row -->
+    <string name="unknown_artist">Unknown artist</string>
+    <string name="artwork_description">Track artwork</string>
+    <string name="artwork_unavailable">Artwork unavailable</string>
+    <string name="move_to_other_audio">Move %1$s to Other audio</string>
+    <string name="move_to_music">Move %1$s to Music</string>
+    <string name="add_track_to_queue">Add %1$s to the queue</string>
+    <string name="add_track_to_playlist">Add %1$s to a playlist</string>
+
+    <!-- Manual classification -->
+    <string name="classification_added_to_music">“%1$s” added to Music</string>
+    <string name="classification_moved_to_other_audio">“%1$s” moved to Other audio</string>
+    <string name="classification_not_saved">Classification not saved: %1$s</string>
+    <string name="classification_file_changed">The file has changed: classification not restored</string>
+    <string name="classification_restored">Classification restored: %1$s</string>
+    <string name="undo">Undo</string>
+    <string name="undo_not_saved">Undo not saved: %1$s</string>
+
+    <!-- Player (mini and full) -->
+    <string name="player_connecting">Player connecting</string>
+    <string name="player_connecting_retry">Player connecting: try again in a moment</string>
+    <string name="player_unavailable">Player unavailable: %1$s</string>
+    <string name="player_connection_error">connection error</string>
+    <string name="previous_track">Previous track</string>
+    <string name="next_track">Next track</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="now_playing_close">Close Now playing</string>
+    <string name="now_playing_header">NOW PLAYING</string>
+    <string name="show_artwork">Artwork</string>
+    <string name="show_lyrics">Lyrics</string>
+    <string name="embedded_lyrics_header">LYRICS FROM THE LOCAL FILE</string>
+    <string name="repeat_one_enable">Repeat this song</string>
+    <string name="repeat_one_disable">Turn off repeat track</string>
+    <string name="shuffle_enable">Turn on shuffle</string>
+    <string name="shuffle_disable">Turn off shuffle</string>
+    <string name="open_play_queue">Open play queue</string>
+
+    <!-- Queue, shuffle and repeat -->
+    <string name="queue_title">Queue</string>
+    <string name="queue_mode_shuffle">Shuffle · actual order</string>
+    <string name="queue_mode_playlist">From playlist</string>
+    <string name="queue_mode_custom">Custom</string>
+    <string name="queue_mode_library">From library</string>
+    <string name="queue_add">Add</string>
+    <string name="queue_close">Close queue</string>
+    <string name="queue_repeat_one_hint">Repeating the current track · the next ones are on hold</string>
+    <string name="queue_drag_hint">Press and hold a track to drag it</string>
+    <string name="queue_empty">Queue empty · add tracks from the library or playlists</string>
+    <string name="queue_next">Next</string>
+    <string name="queue_current_track">Current track</string>
+    <string name="queue_move_up">Move %1$s up</string>
+    <string name="queue_move_down">Move %1$s down</string>
+    <string name="queue_remove">Remove %1$s from the queue</string>
+    <string name="queue_added">Added to queue: %1$s</string>
+    <string name="queue_track_fallback">Track %1$d</string>
+
+    <!-- Add to queue dialog -->
+    <string name="queue_picker_title">Add to queue</string>
+    <string name="queue_picker_search">Search track</string>
+    <string name="queue_picker_empty">No tracks available</string>
+    <string name="queue_picker_insert">Insert into queue</string>
+    <string name="done">Done</string>
+</resources>

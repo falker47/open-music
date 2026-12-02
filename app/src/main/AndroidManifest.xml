@@ -9,6 +9,7 @@
     <application android:label="${appLabel}"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
+        android:localeConfig="@xml/locales_config"
         android:usesCleartextTraffic="false"
         android:allowBackup="true"
         android:theme="@android:style/Theme.Material.NoActionBar">

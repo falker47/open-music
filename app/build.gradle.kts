@@ -118,6 +118,9 @@ android {
         }
     }
     buildFeatures { compose = true }
+    // Same languages as res/xml/locales_config.xml: libraries (Media3 notification,
+    // Material) must not show a third language next to the app's English fallback.
+    androidResources { localeFilters += listOf("en", "it") }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
