@@ -28,10 +28,10 @@ class PlaylistStorage(context: Context) {
         if (!storage.baseFile.exists()) return PlaylistLocalState()
         val json = JSONObject(storage.openRead().bufferedReader(StandardCharsets.UTF_8)
             .use { it.readText() })
-        require(json.optInt("storage_version") == 1) { "Archivio playlist incompatibile" }
+        requireUserFacing(json.optInt("storage_version") == 1, R.string.error_playlist_store_incompatible)
         val lists = json.getJSONArray("playlists")
         val deleted = json.optJSONArray("deleted_playlists") ?: JSONArray()
-        require(deleted.length() <= 10_000) { "Registro eliminazioni troppo grande" }
+        requireUserFacing(deleted.length() <= 10_000, R.string.error_deletion_log_too_large)
         return PlaylistLocalState(
             playlists = List(lists.length()) { PortableJson.fromObject(lists.getJSONObject(it)) },
             deleted = List(deleted.length()) {
@@ -40,12 +40,8 @@ class PlaylistStorage(context: Context) {
                     record.getString("deletedAt"))
             },
         ).also { state ->
-            require(state.deleted.map { it.playlistId }.distinct().size == state.deleted.size) {
-                "Registro eliminazioni duplicato"
-            }
-            require(state.playlists.none { list -> state.deleted.any { it.playlistId == list.playlistId } }) {
-                "Playlist attive ed eliminate sovrapposte"
-            }
+            requireUserFacing(state.deleted.map { it.playlistId }.distinct().size == state.deleted.size, R.string.error_deletion_log_duplicate)
+            requireUserFacing(state.playlists.none { list -> state.deleted.any { it.playlistId == list.playlistId } }, R.string.error_active_and_deleted_overlap)
         }
     }
 

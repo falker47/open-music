@@ -11,6 +11,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.openmusic.core.AudioBackupFile
 import app.openmusic.core.AudioClassification
@@ -114,16 +116,16 @@ internal fun rememberAudioBackupActions(
         } else {
             pendingJob = scope.launch {
                 busy = true
-                progress = "Verifica e salvataggio del brano"
+                progress = context.getString(R.string.restore_saving_track)
                 try {
                     AudioBackupWorkflow(context, DriveAudioBackupGateway(""))
                         .restoreToDocument(selected, temporary, destination)
-                    latestMessage("Brano ripristinato. Scansiona la libreria per ricollegare le playlist.")
+                    latestMessage(context.getString(R.string.restore_track_done))
                 } catch (cancel: CancellationException) {
                     throw cancel
                 } catch (error: Exception) {
-                    latestMessage("Ripristino non riuscito: " +
-                        (error.localizedMessage ?: "errore"))
+                    latestMessage(context.getString(R.string.restore_failed,
+                        context.userMessage(error)))
                 } finally {
                     busy = false
                     pendingJob = null
@@ -148,15 +150,18 @@ internal fun rememberAudioBackupActions(
                         when (requested) {
                             BackupCommand.UPLOAD, BackupCommand.UPLOAD_LIBRARY,
                             BackupCommand.AUTO_UPLOAD -> {
-                                progress = if (requested == BackupCommand.UPLOAD)
-                                    "Preparazione backup selezionato"
-                                    else "Preparazione libreria musicale"
+                                progress = context.getString(
+                                    if (requested == BackupCommand.UPLOAD)
+                                        R.string.backup_preparing_selection
+                                    else R.string.backup_preparing_library)
                                 val summary = if (requested == BackupCommand.UPLOAD)
                                     flow.backupSelected(selectedUris, allowMetered) {
-                                        done, total -> progress = "Backup audio: " + done + "/" + total
+                                        done, total -> progress =
+                                            context.getString(R.string.backup_progress_files, done, total)
                                     }
                                 else flow.backupLibrary(selectedUris, allowMetered, runningAutomatic) {
-                                    done, total -> progress = "Backup libreria: " + done + "/" + total
+                                    done, total -> progress =
+                                        context.getString(R.string.backup_progress_library, done, total)
                                 }
                                 if (requested != BackupCommand.UPLOAD) {
                                     if (requested == BackupCommand.UPLOAD_LIBRARY &&
@@ -169,15 +174,15 @@ internal fun rememberAudioBackupActions(
                                         .putString("lastSuccessfulLibraryHash", savedLibraryHash)
                                         .apply()
                                 }
-                                latestMessage("Backup: " + summary.uploaded +
-                                    " caricati, " + summary.deduplicated + " già presenti")
+                                latestMessage(context.getString(R.string.backup_done,
+                                    summary.uploaded, summary.deduplicated))
                                 selectedUris = emptyList()
                                 libraryMode = false
                             }
                             BackupCommand.LIST_REMOTE -> {
-                                progress = "Lettura backup audio da Drive"
+                                progress = context.getString(R.string.backup_reading_remote)
                                 val items = flow.available()
-                                if (items.isEmpty()) latestMessage("Nessun audio salvato su Drive")
+                                if (items.isEmpty()) latestMessage(context.getString(R.string.backup_remote_empty))
                                 else {
                                     remoteFiles = items.sortedBy { it.name.lowercase() }
                                     showRemote = true
@@ -185,42 +190,42 @@ internal fun rememberAudioBackupActions(
                             }
                             BackupCommand.STAGE_RESTORE -> {
                                 val file = selectedRemote
-                                    ?: throw IllegalStateException("Brano non selezionato")
-                                progress = "Download e verifica del brano"
+                                    ?: userFacingError(R.string.error_no_track_selected)
+                                progress = context.getString(R.string.restore_downloading_track)
                                 val temporary = flow.stageRestore(file)
                                 stagedTemp = temporary
                                 destinationPicker.launch(file.name)
                             }
                             BackupCommand.RESTORE_LIBRARY -> {
                                 val directory = restoreAllTree
-                                    ?: throw IllegalStateException("Cartella non selezionata")
-                                progress = "Ripristino della libreria musicale"
+                                    ?: userFacingError(R.string.error_no_folder_selected)
+                                progress = context.getString(R.string.restore_library_running)
                                 val summary = flow.restoreLibrary(remoteFiles, directory, allowMetered) {
                                     done, total ->
-                                    progress = "Ripristino libreria: " + done + "/" + total
+                                    progress = context.getString(R.string.restore_progress_library, done, total)
                                 }
-                                latestMessage("Ripristino: " + summary.downloaded +
-                                    " scaricati, " + summary.alreadyPresent +
-                                    " già presenti. Scansiona la musica per ricollegare le playlist.")
+                                latestMessage(context.getString(R.string.restore_library_done,
+                                    summary.downloaded, summary.alreadyPresent))
                                 restoreAllTree = null
                             }
                             BackupCommand.NONE -> Unit
                         }
                     } catch (cancel: CancellationException) {
-                        latestMessage("Trasferimento interrotto: i file già caricati restano su Drive")
+                        latestMessage(context.getString(R.string.transfer_interrupted))
                         throw cancel
                     } catch (error: BackupAccountMismatch) {
                         consentGeneration++
                         try {
                             consent.revoke()
                             autoEnabled = false
-                            latestMessage(error.message.orEmpty())
+                            latestMessage(context.userMessage(error))
                         } catch (revokeError: java.io.IOException) {
-                            latestMessage(error.message + ". " + revokeError.message)
+                            latestMessage(context.getString(R.string.messages_joined,
+                                context.userMessage(error), context.userMessage(revokeError)))
                         }
                     } catch (error: Exception) {
-                        latestMessage("Backup audio: " +
-                            (error.localizedMessage ?: "operazione non riuscita"))
+                        latestMessage(context.getString(R.string.backup_failed,
+                            context.userMessage(error, R.string.operation_failed)))
                     } finally {
                         busy = false
                         runningAutomatic = false
@@ -274,7 +279,7 @@ internal fun rememberAudioBackupActions(
     val selector = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments(),
     ) { uris ->
-        if (uris.size > 40) latestMessage("Seleziona al massimo 40 file per backup")
+        if (uris.size > 40) latestMessage(context.getString(R.string.backup_select_max))
         else if (uris.isNotEmpty()) {
             selectedUris = uris
             libraryMode = false
@@ -286,22 +291,19 @@ internal fun rememberAudioBackupActions(
     if (offerDriveRestore) {
         AlertDialog(
             onDismissRequest = { offerDriveRestore = false },
-            title = { Text("Scaricare la musica da Google Drive?") },
+            title = { Text(stringResource(R.string.restore_offer_title)) },
             text = {
-                Text("Hai collegato Google Drive per le playlist. " +
-                    "Vuoi cercare il backup della tua musica per scaricarlo " +
-                    "anche su questo dispositivo? Nessun file sarà scaricato " +
-                    "senza una seconda conferma.")
+                Text(stringResource(R.string.restore_offer_message))
             },
             confirmButton = {
                 TextButton(onClick = {
                     offerDriveRestore = false
                     start(BackupCommand.LIST_REMOTE)
-                }) { Text("Cerca musica") }
+                }) { Text(stringResource(R.string.restore_offer_search)) }
             },
             dismissButton = {
                 TextButton(onClick = { offerDriveRestore = false }) {
-                    Text("Non ora")
+                    Text(stringResource(R.string.not_now))
                 }
             },
         )
@@ -314,22 +316,20 @@ internal fun rememberAudioBackupActions(
                 selectedUris = emptyList()
                 libraryMode = false
             },
-            title = { Text(if (libraryMode) "Backup dell'intera libreria" else
-                "Backup audio su Google Drive") },
+            title = { Text(stringResource(if (libraryMode) R.string.backup_library_title
+                else R.string.backup_files_title)) },
             text = {
                 Column {
-                    Text("Caricare " + selectedUris.size +
-                        " file musicali " + (if (libraryMode) "della libreria"
-                            else "selezionati") + " nella cartella Drive visibile Open Music Audio Backup? " +
-                        "I file già presenti con lo stesso SHA-256 non verranno duplicati. " +
-                        "I file utilizzano lo spazio del tuo Google Drive.")
+                    Text(pluralStringResource(
+                        if (libraryMode) R.plurals.backup_confirm_library
+                        else R.plurals.backup_confirm_selected,
+                        selectedUris.size, selectedUris.size))
                     if (libraryMode) {
                         Spacer(Modifier.height(8.dp))
                         Row {
                             Checkbox(checked = enableAutoAfterUpload,
                                 onCheckedChange = { enableAutoAfterUpload = it })
-                            Text("Carica automaticamente i nuovi brani quando apri o scansioni " +
-                                "l'app (solo Wi-Fi)", modifier = Modifier
+                            Text(stringResource(R.string.backup_auto_option), modifier = Modifier
                                 .clickable { enableAutoAfterUpload = !enableAutoAfterUpload }
                                 .padding(top = 12.dp))
                         }
@@ -341,7 +341,7 @@ internal fun rememberAudioBackupActions(
                             onCheckedChange = { allowMetered = it },
                         )
                         Text(
-                            "Consenti dati mobili o altre reti a consumo",
+                            stringResource(R.string.backup_allow_metered),
                             modifier = Modifier.clickable { allowMetered = !allowMetered }
                                 .padding(top = 12.dp),
                         )
@@ -355,14 +355,14 @@ internal fun rememberAudioBackupActions(
                         savedLibraryHash = libraryHash
                         start(BackupCommand.UPLOAD_LIBRARY)
                     } else start(BackupCommand.UPLOAD)
-                }) { Text("Carica file") }
+                }) { Text(stringResource(R.string.backup_upload)) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     confirmUpload = false
                     selectedUris = emptyList()
                     libraryMode = false
-                }) { Text("Annulla") }
+                }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -370,7 +370,7 @@ internal fun rememberAudioBackupActions(
     if (showRemote) {
         AlertDialog(
             onDismissRequest = { showRemote = false },
-            title = { Text("Ripristina un brano") },
+            title = { Text(stringResource(R.string.restore_one_title)) },
             text = {
                 LazyColumn(modifier = Modifier.heightIn(max = 310.dp)) {
                     items(remoteFiles, key = { it.remoteFileId.orEmpty() }) { file ->
@@ -391,10 +391,10 @@ internal fun rememberAudioBackupActions(
                 TextButton(onClick = {
                     showRemote = false
                     treePicker.launch(null)
-                }) { Text("Ripristina tutti") }
+                }) { Text(stringResource(R.string.restore_all)) }
             },
             dismissButton = {
-                TextButton(onClick = { showRemote = false }) { Text("Chiudi") }
+                TextButton(onClick = { showRemote = false }) { Text(stringResource(R.string.close)) }
             },
         )
     }
@@ -402,16 +402,15 @@ internal fun rememberAudioBackupActions(
     if (confirmRestoreAll) {
         AlertDialog(
             onDismissRequest = { confirmRestoreAll = false; restoreAllTree = null },
-            title = { Text("Ripristina tutti i brani") },
+            title = { Text(stringResource(R.string.restore_all_title)) },
             text = {
                 Column {
-                    Text("Scaricare " + remoteFiles.size +
-                        " file nella cartella Android selezionata? Le copie esistenti non " +
-                        "verranno sovrascritte. Il download usa spazio locale e traffico dati.")
+                    Text(pluralStringResource(R.plurals.restore_all_confirm,
+                        remoteFiles.size, remoteFiles.size))
                     Spacer(Modifier.height(12.dp))
                     Row {
                         Checkbox(checked = allowMetered, onCheckedChange = { allowMetered = it })
-                        Text("Consenti anche reti mobili/a consumo",
+                        Text(stringResource(R.string.restore_allow_metered),
                             modifier = Modifier.clickable { allowMetered = !allowMetered }
                                 .padding(top = 12.dp))
                     }
@@ -421,11 +420,11 @@ internal fun rememberAudioBackupActions(
                 TextButton(onClick = {
                     confirmRestoreAll = false
                     start(BackupCommand.RESTORE_LIBRARY)
-                }) { Text("Scarica tutti") }
+                }) { Text(stringResource(R.string.restore_download_all)) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmRestoreAll = false; restoreAllTree = null }) {
-                    Text("Annulla")
+                    Text(stringResource(R.string.cancel))
                 }
             },
         )
@@ -434,7 +433,7 @@ internal fun rememberAudioBackupActions(
     if (busy) {
         AlertDialog(
             onDismissRequest = { },
-            title = { Text("Trasferimento audio") },
+            title = { Text(stringResource(R.string.transfer_title)) },
             text = {
                 Column {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -443,7 +442,7 @@ internal fun rememberAudioBackupActions(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { pendingJob?.cancel() }) { Text("Annulla") }
+                TextButton(onClick = { pendingJob?.cancel() }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -454,9 +453,9 @@ internal fun rememberAudioBackupActions(
         },
         onBackupLibrary = {
             if (!busy && !authorizing) {
-                if (libraryMusic.isEmpty()) latestMessage("Scansiona prima la libreria Musica")
+                if (libraryMusic.isEmpty()) latestMessage(context.getString(R.string.backup_scan_first))
                 else if (libraryMusic.size > 5000)
-                    latestMessage("Backup intera libreria limitato a 5000 brani per volta")
+                    latestMessage(context.getString(R.string.backup_library_limit))
                 else {
                     selectedUris = libraryMusic.map { Uri.parse(it.uri) }
                     savedLibraryHash = libraryHash
@@ -477,9 +476,9 @@ internal fun rememberAudioBackupActions(
             try {
                 consent.revoke()
                 autoEnabled = false
-                latestMessage("Caricamento automatico dei nuovi brani disattivato")
+                latestMessage(context.getString(R.string.backup_auto_disabled))
             } catch (error: java.io.IOException) {
-                latestMessage(error.message.orEmpty())
+                latestMessage(context.userMessage(error))
             }
         },
         autoBackupEnabled = autoEnabled,

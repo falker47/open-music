@@ -19,14 +19,14 @@ internal class CloudJournalStorage(context: Context) {
     fun load(): CloudJournal {
         if (!file.baseFile.exists()) return CloudJournal()
         val root = JSONObject(file.openRead().bufferedReader(Charsets.UTF_8).use { it.readText() })
-        require(root.optInt("schema") == 1) { "Registro cloud incompatibile" }
+        requireUserFacing(root.optInt("schema") == 1, R.string.error_cloud_journal_incompatible)
         val items = root.optJSONArray("checkpoints") ?: JSONArray()
-        require(items.length() <= 10_000) { "Registro cloud troppo grande" }
+        requireUserFacing(items.length() <= 10_000, R.string.error_cloud_journal_too_large)
         val points = mutableMapOf<String, CloudCheckpoint>()
         repeat(items.length()) { i ->
             val point = items.getJSONObject(i)
             val id = point.getString("playlistId")
-            require(id.isNotBlank() && !points.containsKey(id)) { "Registro cloud non valido" }
+            requireUserFacing(id.isNotBlank() && !points.containsKey(id), R.string.error_cloud_journal_invalid)
             points[id] = CloudCheckpoint(point.getString("revisionId"),
                 point.getString("digest"), point.optBoolean("deleted", false))
         }

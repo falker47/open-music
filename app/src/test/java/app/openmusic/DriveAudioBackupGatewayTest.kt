@@ -55,7 +55,7 @@ class DriveAudioBackupGatewayTest {
         for (responses in listOf(listOf(quota), listOf(started, quota))) {
             val drive = Drive(*responses.toTypedArray())
             val error = assertThrows(IOException::class.java) { drive.upload(byteArrayOf(8)) }
-            assertEquals("Spazio Google Drive esaurito", error.message)
+            assertEquals(R.string.error_drive_storage_full, (error as UserFacingError).messageId)
             assertEquals(responses.size, drive.requests.size)
             assertTrue(drive.requests.all { it.closed })
         }

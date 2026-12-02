@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- English is the default language. Every key needs the same key in values-it/strings.xml
-     (LocaleResourcesTest). Playlist, Google Drive and backup texts arrive with F5 (#12). -->
+     (LocaleResourcesTest). No visible text is written in Kotlin (scripts/check_ui_literals.py). -->
 <resources>
     <string name="app_brand_name" translatable="false">Open Music</string>
 
@@ -97,4 +97,405 @@
     <string name="queue_picker_empty">No tracks available</string>
     <string name="queue_picker_insert">Insert into queue</string>
     <string name="done">Done</string>
+
+    <!-- Errors: audio backup and restore -->
+    <string name="error_connection_unavailable">Connection unavailable</string>
+    <string name="error_no_internet">No internet connection</string>
+    <string name="error_metered_needs_consent">Metered network: explicit consent required</string>
+    <string name="error_backup_identity_not_saved">Couldn\'t save the backup identity</string>
+    <string name="error_audio_name_unavailable">Audio file name unavailable</string>
+    <string name="error_audio_file_unavailable">Audio file unavailable</string>
+    <string name="error_audio_name_missing">Audio file name missing</string>
+    <string name="error_select_with_android_picker">Select files with the Android file picker</string>
+    <string name="error_select_music_file">Select a music file</string>
+    <string name="error_audio_unreadable">Audio not readable</string>
+    <string name="error_audio_empty">Empty audio</string>
+    <string name="error_original_file_unavailable">Original file unavailable</string>
+    <string name="error_audio_changed_during_upload">Audio changed during upload</string>
+    <string name="error_audio_truncated_during_upload">Audio truncated during upload</string>
+    <string name="error_backup_file_limit">Limited to %1$d audio files per operation</string>
+    <string name="error_backup_folder_unavailable">Backup folder unavailable</string>
+    <string name="error_no_drive_backup_configured">No Drive backup set up</string>
+    <string name="error_remote_file_changed">The file on Drive has changed</string>
+    <string name="error_temporary_backup_corrupt">Temporary backup is corrupted</string>
+    <string name="error_destination_not_writable">Destination not writable</string>
+    <string name="error_restore_not_verifiable">Couldn\'t verify the restore</string>
+    <string name="error_restore_sha_mismatch">SHA-256 check of the restored file failed</string>
+    <string name="error_restore_limit">Restore limited to 5000 tracks per operation</string>
+    <string name="error_choose_folder_with_android">Choose a folder with the Android picker</string>
+    <string name="error_no_drive_backup">No Drive backup available</string>
+    <string name="error_drive_content_changed">Drive content has changed, refresh the list</string>
+    <string name="error_destination_folder_inaccessible">Destination folder not accessible</string>
+    <string name="error_selected_folder_not_writable">Selected folder not writable</string>
+    <string name="error_restore_create_failed">Couldn\'t create %1$s</string>
+    <string name="error_provider_returned_existing">The storage provider returned an existing document</string>
+    <string name="error_backup_account_mismatch">Different Drive account: backup not changed</string>
+    <string name="error_auto_backup_not_disabled">Couldn\'t turn off automatic backup</string>
+    <string name="error_auto_backup_not_authorized">Automatic backup not authorized for this account</string>
+    <string name="error_drive_storage_full">Google Drive storage full</string>
+    <string name="error_drive_backup_http">Drive backup HTTP %1$d</string>
+    <string name="error_backup_folder_ambiguous">Several Open Music Audio Backup folders: ambiguous choice</string>
+    <string name="error_drive_invalid_range">Drive confirmed an invalid range</string>
+    <string name="error_remote_id_unconfirmed">Remote file ID not confirmed</string>
+    <string name="error_drive_invalid_offset">Drive confirmed an invalid offset</string>
+    <string name="error_drive_upload_not_accepted">Drive did not accept the upload data</string>
+    <string name="error_insufficient_local_storage">Insufficient local storage</string>
+    <string name="error_audio_download_http">Audio download HTTP %1$d</string>
+    <string name="error_audio_download_oversized">Audio download larger than expected</string>
+    <string name="error_audio_download_sha_mismatch">Downloaded audio does not match its SHA-256</string>
+    <string name="error_no_track_selected">No track selected</string>
+    <string name="error_no_folder_selected">No folder selected</string>
+
+    <!-- Errors: Google Drive playlist sync -->
+    <string name="error_cloud_journal_incompatible">Incompatible cloud log</string>
+    <string name="error_cloud_journal_too_large">Cloud log too large</string>
+    <string name="error_cloud_journal_invalid">Invalid cloud log</string>
+    <string name="error_cloud_document_unknown">Unrecognized cloud document</string>
+    <string name="error_cloud_metadata_missing">Cloud metadata missing</string>
+    <string name="error_cloud_version_unsupported">Unsupported cloud version</string>
+    <string name="error_cloud_playlist_id_invalid">Invalid cloud playlist ID</string>
+    <string name="error_cloud_revision_invalid">Invalid cloud revision</string>
+    <string name="error_cloud_digest_invalid">Invalid cloud fingerprint</string>
+    <string name="error_cloud_history_too_complex">Cloud history too complex</string>
+    <string name="error_cloud_history_invalid">Invalid cloud history</string>
+    <string name="error_local_snapshot_inconsistent">Inconsistent local snapshot</string>
+    <string name="error_cloud_deletion_invalid">Invalid deletion revision</string>
+    <string name="error_cloud_playlist_too_large">Cloud playlist too large</string>
+    <string name="error_cloud_snapshot_unsupported">Unsupported cloud snapshot</string>
+    <string name="error_cloud_snapshot_altered">Cloud snapshot altered or different</string>
+    <string name="error_cloud_playlist_sha_mismatch">Cloud playlist SHA-256 fingerprint does not match</string>
+    <string name="error_cloud_account_incompatible">Incompatible cloud account</string>
+    <string name="error_cloud_identity_invalid">Invalid cloud identity</string>
+    <string name="error_drive_authorization_missing">Google Drive authorization missing</string>
+    <string name="error_drive_url_invalid">Invalid Drive URL</string>
+    <string name="error_cloud_response_too_large">Cloud response too large</string>
+    <string name="error_cloud_list_invalid">Invalid cloud list</string>
+    <string name="error_cloud_too_many_revisions">Too many cloud revisions</string>
+    <string name="error_cloud_id_invalid">Invalid cloud identifier</string>
+    <string name="error_cloud_name_invalid">Invalid cloud name</string>
+    <string name="error_playlist_metadata_too_large">Playlist metadata too large</string>
+    <string name="error_drive_http">Google Drive HTTP %1$d</string>
+    <string name="error_drive_http_retry">Google Drive HTTP %1$d · Try again when the network is available</string>
+    <string name="error_duplicate_local_playlist_ids">Duplicate local playlist IDs</string>
+    <string name="error_cloud_revision_changed">The cloud revision has changed: try again</string>
+    <string name="error_cloud_new_changes">New changes in the cloud: review the conflict again</string>
+    <string name="error_cloud_history_incomplete">Incomplete cloud history: manual review needed</string>
+    <string name="error_local_version_unavailable">Local version unavailable</string>
+    <string name="error_local_deletion_unavailable">Local deletion unavailable</string>
+    <string name="error_local_version_to_copy_unavailable">Local version to duplicate unavailable</string>
+    <string name="error_select_cloud_version">Select a cloud version</string>
+    <string name="error_resolution_outdated">Resolution no longer applicable</string>
+    <string name="error_cloud_multiple_identities">Several cloud identities: sync blocked</string>
+    <string name="error_cloud_account_changed">Different Google Drive account or missing cloud data. Disconnect the account first.</string>
+    <string name="error_cloud_data_without_identity">Cloud data without identity: sync blocked</string>
+    <string name="error_cloud_identity_unconfirmed">Couldn\'t confirm the cloud identity</string>
+    <string name="error_local_playlist_missing">Local playlist missing</string>
+    <string name="error_revision_to_delete_missing">Revision to delete missing</string>
+    <string name="error_playlist_missing">Playlist missing</string>
+    <string name="error_local_copy_missing">Local copy missing</string>
+    <string name="error_cloud_document_invalid">Invalid cloud document</string>
+    <string name="error_cloud_version_missing">Cloud version missing</string>
+    <string name="error_cloud_revision_missing">Cloud revision missing</string>
+    <string name="error_cloud_tombstone_missing">Cloud deletion record missing</string>
+
+    <!-- Errors: playlists and local storage -->
+    <string name="error_playlist_store_incompatible">Incompatible playlist storage</string>
+    <string name="error_deletion_log_too_large">Deletion log too large</string>
+    <string name="error_deletion_log_duplicate">Duplicate deletion log entry</string>
+    <string name="error_active_and_deleted_overlap">Active and deleted playlists overlap</string>
+    <string name="error_playlist_too_large">Playlist too large</string>
+    <string name="error_playlist_format_unsupported">Unsupported playlist format</string>
+    <string name="error_playlist_id_or_name_invalid">Invalid ID or name</string>
+    <string name="error_playlist_too_many_tracks">Too many tracks in the playlist</string>
+    <string name="error_sha_invalid">Invalid SHA-256</string>
+    <string name="error_entry_id_invalid">Invalid entry_id</string>
+    <string name="error_classification_store_incompatible">Incompatible classification storage</string>
+    <string name="error_audio_not_accessible">Audio not accessible</string>
+    <string name="error_audio_changed_during_analysis">The audio file changed during the analysis</string>
+    <string name="error_track_not_accessible">Track not accessible</string>
+    <string name="error_playlist_not_found">Playlist not found</string>
+    <string name="error_playlist_changed_while_editing">Playlist changed while editing: reopen it</string>
+    <string name="error_document_unreadable">Document not readable</string>
+    <string name="error_file_too_large">File too large</string>
+    <string name="error_document_not_writable">Can\'t write the document</string>
+    <string name="error_playlist_name_length">Enter a name between 1 and 160 characters</string>
+    <string name="error_playlist_name_duplicate">A playlist with this name already exists</string>
+
+    <!-- Errors: Google Drive authorization -->
+    <string name="error_drive_appdata_not_granted">Drive appData authorization not granted</string>
+    <string name="error_cloud_authorization_cancelled">Cloud authorization cancelled</string>
+    <string name="error_drive_authorization_failed">Google Drive authorization failed</string>
+    <string name="error_google_account_unavailable">Google account unavailable</string>
+    <string name="error_drive_unavailable_check_oauth">Google Drive unavailable: check the OAuth permissions</string>
+    <string name="error_drive_disconnect_failed">Couldn\'t disconnect Google Drive</string>
+    <string name="error_backup_drive_not_granted">Drive authorization for audio backup not granted</string>
+    <string name="error_backup_authorization_cancelled">Audio backup authorization cancelled</string>
+    <string name="error_backup_authorization_failed">Audio backup authorization failed</string>
+    <string name="error_drive_account_unavailable">Drive account unavailable</string>
+    <string name="error_drive_backup_unavailable">Google Drive backup unavailable</string>
+
+    <!-- Google Drive sync: names written into local data -->
+    <string name="cloud_local_copy_suffix">" (local copy)"</string>
+    <string name="cloud_deleted_playlist_name">Deleted playlist</string>
+
+    <!-- Common actions -->
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="close">Close</string>
+    <string name="track_untitled">Untitled track</string>
+    <string name="track_generic">Track</string>
+    <string name="file_unreadable">File not readable</string>
+
+    <!-- Playlists: messages -->
+    <string name="playlist_save_failed">Couldn\'t save: %1$s</string>
+    <string name="playlist_already_contains">Already in %1$s</string>
+    <string name="playlist_track_added">Added to %1$s</string>
+    <string name="playlist_track_added_sync">Added to %1$s · sync Drive</string>
+    <string name="playlist_add_failed">Couldn\'t add: %1$s</string>
+    <string name="playlist_catalog_changed">The audio catalog has changed: reopen the editor</string>
+    <string name="playlist_saving">Checking and saving the playlist</string>
+    <string name="playlist_edit_saved">+%1$d / -%2$d tracks · %3$s</string>
+    <string name="playlist_edit_saved_sync">+%1$d / -%2$d tracks · %3$s · sync Drive</string>
+    <string name="playlist_changes_not_saved">Changes not saved: %1$s</string>
+    <string name="playlist_create_first">First create a playlist in the Playlists tab</string>
+    <string name="playlist_select">Select a playlist</string>
+    <string name="playlist_importing">Importing the playlist</string>
+    <string name="playlist_import_duplicate_id">A playlist with the same ID already exists: nothing overwritten</string>
+    <string name="playlist_imported_reconciled">Imported %1$s · reconciliation done</string>
+    <string name="playlist_imported_scanning">Imported %1$s · automatic scan</string>
+    <string name="playlist_import_failed">Import failed: %1$s</string>
+    <string name="playlist_exporting">Exporting the playlist</string>
+    <string name="playlist_exported">Playlist exported</string>
+    <string name="playlist_export_failed">Export failed: %1$s</string>
+    <string name="playlist_name_invalid">Invalid playlist name</string>
+    <string name="playlist_deleted">Deleted «%1$s» · audio files untouched</string>
+    <string name="playlist_deleted_sync">Deleted «%1$s» · audio files untouched · decide on Drive at the next sync</string>
+    <string name="playlist_delete_failed">Deletion failed: %1$s</string>
+    <string name="playlist_name_unchanged">Name unchanged</string>
+    <string name="playlist_renamed">Playlist renamed</string>
+    <string name="playlist_renamed_sync">Playlist renamed · sync Drive</string>
+    <string name="playlist_rename_failed">Rename failed: %1$s</string>
+    <string name="local_storage_unreadable">Local storage not readable: %1$s</string>
+
+    <!-- SHA-256 verification -->
+    <string name="sha_verify_progress">SHA-256 check · %1$d/%2$d · cache %3$d</string>
+    <string name="sha_verify_summary">SHA verified %1$d/%2$d · unreadable audio: %3$d</string>
+    <plurals name="analysis_unreadable">
+        <item quantity="one">Analysis completed with %1$d unreadable audio file</item>
+        <item quantity="other">Analysis completed with %1$d unreadable audio files</item>
+    </plurals>
+    <string name="sha_cache_not_saved">SHA cache not saved: the next analysis may be slower</string>
+    <string name="sha_verify_track">Checking the track\'s SHA-256</string>
+    <string name="sha_verify_failed">SHA-256 check failed: %1$s</string>
+    <string name="sha_verify_retry">Retry check</string>
+    <string name="sha_verify_running">SHA-256 check in progress</string>
+    <string name="sha_checking">Checking</string>
+
+    <!-- Google Drive sync: messages -->
+    <string name="drive_syncing">Syncing Google Drive</string>
+    <string name="drive_conflict_choose">Drive conflict: choose which version to keep</string>
+    <string name="drive_updated_pending">Drive updated · playlists still to sync: %1$d</string>
+    <string name="drive_no_changes">Drive · no changes</string>
+    <string name="drive_sync_result">Drive · %1$d revisions sent, %2$d received, %3$d deleted</string>
+    <string name="drive_sync_failed_retry">Sync failed · try again</string>
+    <string name="drive_error">Drive: %1$s</string>
+    <string name="drive_sync_failed">sync failed</string>
+    <string name="drive_unavailable_retry">Drive unavailable · try again</string>
+    <string name="drive_disconnected">Google Drive account disconnected · local playlists untouched</string>
+    <string name="drive_local_disconnect_failed">Local disconnection failed: %1$s</string>
+    <string name="drive_conflict_unresolved">Conflict not resolved · sync to try again</string>
+
+    <!-- Playlists: dialogs -->
+    <string name="playlist_delete_title">Delete «%1$s»?</string>
+    <string name="playlist_generic">playlist</string>
+    <string name="playlist_delete_message">The playlist will be deleted from the phone, not the music files. No track is deleted from the device.</string>
+    <string name="playlist_delete_message_cloud">The playlist will be deleted from the phone, not the music files. The Drive copy stays until you decide what to keep at the next sync.</string>
+    <string name="playlist_delete_confirm">Delete playlist</string>
+    <string name="playlist_rename_title">Rename playlist</string>
+    <string name="playlist_current_name">Current name: %1$s</string>
+    <string name="playlist_new_name">New name</string>
+    <string name="playlist_new_title">New playlist</string>
+    <string name="playlist_name_label">Playlist name</string>
+    <string name="playlist_name_example">E.g. Favorites</string>
+    <string name="create">Create</string>
+    <string name="playlist_choose_title">Choose the playlist</string>
+    <string name="playlist_add_track_to">Add \"%1$s\" to:</string>
+    <string name="playlist_already_present">Already present</string>
+    <plurals name="playlist_choose_add">
+        <item quantity="one">%1$d track · Add</item>
+        <item quantity="other">%1$d tracks · Add</item>
+    </plurals>
+    <string name="drive_disconnect_title">Disconnect Google Drive?</string>
+    <string name="drive_disconnect_message">Playlists on the phone and revisions already synced to Drive stay untouched. The authorization will be revoked.</string>
+    <string name="drive_disconnect_confirm">Disconnect</string>
+
+    <!-- Playlists: tab -->
+    <string name="playlist_first_title">Your first playlist</string>
+    <string name="playlist_first_description">Create a playlist or import a JSON file.</string>
+    <string name="playlist_create">Create playlist</string>
+    <string name="playlist_import">Import playlist</string>
+    <string name="playlist_empty_title">Empty playlist</string>
+    <string name="playlist_empty_description">Tap to choose tracks from your music.</string>
+
+    <!-- Google Drive card and menu -->
+    <string name="brand_google_drive" translatable="false">Google Drive</string>
+    <string name="brand_drive_short" translatable="false">Drive</string>
+    <string name="drive_status_loading">Loading playlists</string>
+    <string name="drive_status_conflict">Conflict: choose a version</string>
+    <string name="drive_status_error">Sync error</string>
+    <string name="drive_status_disconnected">Not connected</string>
+    <string name="drive_status_deletion_pending">Playlist deletion to confirm on Drive</string>
+    <string name="drive_status_missing_local">Local playlists missing · check Drive</string>
+    <string name="drive_status_pending">To sync</string>
+    <string name="drive_status_synced">Synced</string>
+    <string name="drive_status_description">Google Drive: %1$s. Show full status</string>
+    <string name="drive_status_title">Google Drive status</string>
+    <string name="drive_sync">Sync Google Drive</string>
+    <string name="drive_connect">Connect Google Drive</string>
+    <string name="drive_options">Google Drive options</string>
+    <string name="drive_menu_backup_library">Back up the whole music library…</string>
+    <string name="drive_menu_backup_files">Back up audio files…</string>
+    <string name="drive_menu_restore_files">Restore audio files…</string>
+    <string name="drive_menu_disable_auto_backup">Turn off automatic backup of new tracks</string>
+    <string name="drive_menu_disconnect">Disconnect Drive</string>
+
+    <!-- Playlists: header, menu and chooser -->
+    <string name="playlist_available">%1$d / %2$d tracks available</string>
+    <string name="playlist_confirmed_checking">%1$d / %2$d confirmed · checking</string>
+    <string name="playlist_confirmed_to_check">%1$d / %2$d confirmed · to be checked</string>
+    <string name="playlist_edit_tracks">Edit the playlist\'s tracks</string>
+    <string name="playlist_choose_other">Choose another playlist</string>
+    <string name="playlist_no_other">No other playlist available</string>
+    <string name="playlist_options">Playlist options</string>
+    <string name="playlist_menu_import">Import</string>
+    <string name="playlist_menu_export">Export</string>
+    <string name="playlist_menu_rename">Rename</string>
+    <string name="playlist_menu_delete">Delete</string>
+    <string name="playlist_menu_relink">Find files</string>
+    <string name="playlist_search">Search playlist</string>
+    <string name="playlist_selected">Selected</string>
+
+    <!-- Playlists: track editor -->
+    <string name="editor_cancel">Cancel adding tracks</string>
+    <string name="editor_title">Edit %1$s</string>
+    <string name="editor_search">Search title or artist</string>
+    <string name="editor_hint">Select or deselect tracks</string>
+    <string name="editor_changes">+%1$d added · -%2$d removed</string>
+    <string name="editor_keeps_missing">Missing or unverified entries stay in the playlist.</string>
+    <string name="editor_no_music">No music track indexed</string>
+    <string name="editor_row_already_in">Already in playlist</string>
+    <string name="editor_row_removed">Removed</string>
+    <string name="editor_row_added">Added</string>
+    <string name="editor_selected">Selected</string>
+    <string name="editor_not_selected">Not selected</string>
+    <string name="editor_saving">Saving</string>
+    <string name="editor_save">Save changes</string>
+
+    <!-- Playlists: tracks and match states -->
+    <plurals name="playlist_unreadable_use_relink">
+        <item quantity="one">%1$d unreadable audio file · use Find files</item>
+        <item quantity="other">%1$d unreadable audio files · use Find files</item>
+    </plurals>
+    <plurals name="playlist_missing_hide">
+        <item quantity="one">%1$d missing · Hide</item>
+        <item quantity="other">%1$d missing · Hide</item>
+    </plurals>
+    <plurals name="playlist_missing_show">
+        <item quantity="one">%1$d missing · Show details</item>
+        <item quantity="other">%1$d missing · Show details</item>
+    </plurals>
+    <plurals name="playlist_missing_more">
+        <item quantity="one">And %1$d more not found</item>
+        <item quantity="other">And %1$d more not found</item>
+    </plurals>
+    <string name="match_analyzing">Analysis in progress</string>
+    <string name="match_review">To be checked</string>
+    <string name="match_ambiguous">Ambiguous</string>
+    <string name="match_missing">Missing</string>
+    <string name="playlist_remove_track">Remove %1$s from the playlist</string>
+
+    <!-- Audio backup and restore -->
+    <string name="restore_saving_track">Checking and saving the track</string>
+    <string name="restore_track_done">Track restored. Scan the library to relink the playlists.</string>
+    <string name="restore_failed">Restore failed: %1$s</string>
+    <string name="backup_preparing_selection">Preparing the selected backup</string>
+    <string name="backup_preparing_library">Preparing the music library</string>
+    <string name="backup_progress_files">Audio backup: %1$d/%2$d</string>
+    <string name="backup_progress_library">Library backup: %1$d/%2$d</string>
+    <string name="backup_done">Backup: %1$d uploaded, %2$d already there</string>
+    <string name="backup_reading_remote">Reading audio backup from Drive</string>
+    <string name="backup_remote_empty">No audio saved on Drive</string>
+    <string name="restore_downloading_track">Downloading and checking the track</string>
+    <string name="restore_library_running">Restoring the music library</string>
+    <string name="restore_progress_library">Library restore: %1$d/%2$d</string>
+    <string name="restore_library_done">Restore: %1$d downloaded, %2$d already there. Scan your music to relink the playlists.</string>
+    <string name="transfer_interrupted">Transfer interrupted: files already uploaded stay on Drive</string>
+    <string name="messages_joined">%1$s. %2$s</string>
+    <string name="backup_failed">Audio backup: %1$s</string>
+    <string name="operation_failed">operation failed</string>
+    <string name="backup_select_max">Select at most 40 files per backup</string>
+    <string name="backup_scan_first">Scan the Music library first</string>
+    <string name="backup_library_limit">Whole-library backup limited to 5000 tracks at a time</string>
+    <string name="backup_auto_disabled">Automatic upload of new tracks turned off</string>
+
+    <!-- Audio backup and restore: dialogs -->
+    <string name="restore_offer_title">Download music from Google Drive?</string>
+    <string name="restore_offer_message">You connected Google Drive for playlists. Do you want to look for your music backup to download it on this device too? No file will be downloaded without a second confirmation.</string>
+    <string name="restore_offer_search">Search music</string>
+    <string name="not_now">Not now</string>
+    <string name="backup_library_title">Whole library backup</string>
+    <string name="backup_files_title">Audio backup to Google Drive</string>
+    <plurals name="backup_confirm_library">
+        <item quantity="one">Upload %1$d music file from the library to the visible Drive folder Open Music Audio Backup? Files already there with the same SHA-256 won\'t be duplicated. The files use your Google Drive storage.</item>
+        <item quantity="other">Upload %1$d music files from the library to the visible Drive folder Open Music Audio Backup? Files already there with the same SHA-256 won\'t be duplicated. The files use your Google Drive storage.</item>
+    </plurals>
+    <plurals name="backup_confirm_selected">
+        <item quantity="one">Upload %1$d selected music file to the visible Drive folder Open Music Audio Backup? Files already there with the same SHA-256 won\'t be duplicated. The files use your Google Drive storage.</item>
+        <item quantity="other">Upload %1$d selected music files to the visible Drive folder Open Music Audio Backup? Files already there with the same SHA-256 won\'t be duplicated. The files use your Google Drive storage.</item>
+    </plurals>
+    <string name="backup_auto_option">Automatically upload new tracks when you open or scan the app (Wi-Fi only)</string>
+    <string name="backup_allow_metered">Allow mobile data or other metered networks</string>
+    <string name="backup_upload">Upload files</string>
+    <string name="restore_one_title">Restore a track</string>
+    <string name="restore_all">Restore all</string>
+    <string name="restore_all_title">Restore all tracks</string>
+    <plurals name="restore_all_confirm">
+        <item quantity="one">Download %1$d file to the selected Android folder? Existing copies won\'t be overwritten. The download uses local storage and data traffic.</item>
+        <item quantity="other">Download %1$d files to the selected Android folder? Existing copies won\'t be overwritten. The download uses local storage and data traffic.</item>
+    </plurals>
+    <string name="restore_allow_metered">Also allow mobile/metered networks</string>
+    <string name="restore_download_all">Download all</string>
+    <string name="transfer_title">Audio transfer</string>
+
+    <!-- Google Drive conflict dialog -->
+    <string name="conflict_reason_identity">Inconsistent playlist identity</string>
+    <string name="conflict_reason_invalid_history">Invalid remote history</string>
+    <string name="conflict_reason_concurrent">Concurrent edits</string>
+    <string name="conflict_reason_missing_revisions">Missing cloud revisions</string>
+    <string name="conflict_reason_checkpoint">Cloud checkpoint does not match</string>
+    <string name="conflict_reason_deleted_on_drive">Deleted on Drive; the copy on the phone is still there</string>
+    <string name="conflict_reason_deleted_on_phone">Deleted on the phone; the Drive version still exists</string>
+    <string name="conflict_reason_missing_history">Remote history missing</string>
+    <string name="conflict_reason_local_missing">Local playlist missing</string>
+    <string name="conflict_reason_versions_differ">Local and cloud versions differ</string>
+    <string name="conflict_title">Different versions</string>
+    <string name="conflict_deleted_on_phone">Deleted on the phone · no local copy to overwrite</string>
+    <string name="conflict_phone_version">Phone · %1$s</string>
+    <plurals name="conflict_track_count">
+        <item quantity="one">%1$d track</item>
+        <item quantity="other">%1$d tracks</item>
+    </plurals>
+    <string name="conflict_dates_note">Dates recorded by the devices, not verified. The newest version is not chosen automatically.</string>
+    <string name="conflict_drive_versions">Versions on Drive</string>
+    <string name="conflict_remote_deleted">Deleted · %1$s</string>
+    <string name="conflict_remote_drive">Drive · %1$s</string>
+    <string name="conflict_version_number">Version %1$d</string>
+    <string name="conflict_new_tracks">New: %1$s</string>
+    <string name="conflict_keep_local">Use the phone\'s playlist</string>
+    <string name="conflict_keep_deleted">Confirm deletion on Drive too</string>
+    <string name="conflict_accept_drive_deletion">Accept Drive deletion</string>
+    <string name="conflict_use_drive">Restore Drive version</string>
+    <string name="conflict_keep_both">Keep both</string>
+    <string name="conflict_history_check">Cloud history to be checked: no change will be applied.</string>
+    <string name="later">Later</string>
 </resources>

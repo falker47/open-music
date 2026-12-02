@@ -37,13 +37,13 @@ internal class AudioBackupWorkflow(
     private fun validateNetwork(allowMetered: Boolean) {
         val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE)
             as ConnectivityManager
-        val active = manager.activeNetwork ?: throw IOException("Connessione non disponibile")
+        val active = manager.activeNetwork ?: throw UserFacingIOException(R.string.error_connection_unavailable)
         val caps = manager.getNetworkCapabilities(active)
-            ?: throw IOException("Connessione non disponibile")
+            ?: throw UserFacingIOException(R.string.error_connection_unavailable)
         if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))
-            throw IOException("Nessuna connessione internet")
+            throw UserFacingIOException(R.string.error_no_internet)
         if (manager.isActiveNetworkMetered && !allowMetered)
-            throw IOException("Rete a consumo: occorre il consenso esplicito")
+            throw UserFacingIOException(R.string.error_metered_needs_consent)
     }
 
     /** Never silently rebind a previous folder to another Google account. */
@@ -61,7 +61,7 @@ internal class AudioBackupWorkflow(
         if (!preferences.edit()
                 .putString("accountMarker", account)
                 .putString("folderId", folderId)
-                .commit()) throw IOException("Impossibile salvare l'identità del backup")
+                .commit()) throw UserFacingIOException(R.string.error_backup_identity_not_saved)
         return folderId to account
     }
 
@@ -78,23 +78,23 @@ internal class AudioBackupWorkflow(
     private fun name(uri: Uri): String {
         val cursor = context.contentResolver.query(
             uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-            ?: throw IOException("Nome file audio non disponibile")
+            ?: throw UserFacingIOException(R.string.error_audio_name_unavailable)
         cursor.use {
-            if (!it.moveToFirst()) throw IOException("File audio non disponibile")
+            if (!it.moveToFirst()) throw UserFacingIOException(R.string.error_audio_file_unavailable)
             val index = it.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            if (index < 0) throw IOException("Nome file audio assente")
+            if (index < 0) throw UserFacingIOException(R.string.error_audio_name_missing)
             return AudioBackupFilename.sanitize(it.getString(index) ?: "")
         }
     }
 
     private fun inspect(uri: Uri): AudioBackupFile {
-        require(uri.scheme == "content") { "Selezionare file da Android SAF" }
+        requireUserFacing(uri.scheme == "content", R.string.error_select_with_android_picker)
         val mime = context.contentResolver.getType(uri).orEmpty()
-        require(mime.startsWith("audio/")) { "Selezionare un file musicale" }
+        requireUserFacing(mime.startsWith("audio/"), R.string.error_select_music_file)
         val stream = context.contentResolver.openInputStream(uri)
-            ?: throw IOException("Audio non leggibile")
+            ?: throw UserFacingIOException(R.string.error_audio_unreadable)
         val fingerprint = AudioFingerprintReader.inspect(stream)
-        require(fingerprint.sizeBytes > 0) { "Audio vuoto" }
+        requireUserFacing(fingerprint.sizeBytes > 0, R.string.error_audio_empty)
         return AudioBackupFile(
             name = name(uri),
             sha256 = fingerprint.sha256,
@@ -105,14 +105,14 @@ internal class AudioBackupWorkflow(
 
     private fun readRange(uri: Uri, offset: Long, count: Int): ByteArray {
         val input = context.contentResolver.openInputStream(uri)
-            ?: throw IOException("File originale non disponibile")
+            ?: throw UserFacingIOException(R.string.error_original_file_unavailable)
         return input.use { stream ->
             var skipped = 0L
             while (skipped < offset) {
                 val value = stream.skip(offset - skipped)
                 if (value > 0) skipped += value
                 else {
-                    if (stream.read() < 0) throw IOException("Audio modificato durante upload")
+                    if (stream.read() < 0) throw UserFacingIOException(R.string.error_audio_changed_during_upload)
                     skipped++
                 }
             }
@@ -120,7 +120,7 @@ internal class AudioBackupWorkflow(
             var done = 0
             while (done < count) {
                 val n = stream.read(buffer, done, count - done)
-                if (n < 0) throw IOException("Audio troncato durante upload")
+                if (n < 0) throw UserFacingIOException(R.string.error_audio_truncated_during_upload)
                 if (n > 0) done += n
             }
             buffer
@@ -153,12 +153,11 @@ internal class AudioBackupWorkflow(
         onProgress: (completed: Int, total: Int) -> Unit,
     ): BackupSummary = withContext(Dispatchers.IO) {
         val uris = selected.distinct()
-        require(uris.size in 1..maxFiles) {
-            "Operazione limitata a " + maxFiles + " file audio"
-        }
+        if (uris.size !in 1..maxFiles)
+            throw UserFacingArgumentException(R.string.error_backup_file_limit, listOf(maxFiles))
         validateNetwork(allowMetered)
         val (folderId, account) = folder(create = true, automatic = automatic)
-            ?: throw IOException("Cartella backup non disponibile")
+            ?: throw UserFacingIOException(R.string.error_backup_folder_unavailable)
         val remote = gateway.listBackedUpFiles(folderId)
         val local = uris.map { uri ->
             currentCoroutineContext().ensureActive()
@@ -192,14 +191,12 @@ internal class AudioBackupWorkflow(
     suspend fun stageRestore(file: AudioBackupFile): File = withContext(Dispatchers.IO) {
         validateNetwork(allowMetered = true) // user explicitly selected this file
         val (folderId, account) = folder(create = false)
-            ?: throw IOException("Nessun backup Drive configurato")
+            ?: throw UserFacingIOException(R.string.error_no_drive_backup_configured)
         val inventory = gateway.listBackedUpFiles(folderId)
         AudioBackupPlanner.requireValid(
             AudioBackupManifest(1, folderId, account, inventory), folderId, account)
-        require(inventory.any { it.remoteFileId == file.remoteFileId &&
-            it.sha256 == file.sha256 && it.sizeBytes == file.sizeBytes }) {
-            "Il file remoto è cambiato"
-        }
+        requireUserFacing(inventory.any { it.remoteFileId == file.remoteFileId &&
+            it.sha256 == file.sha256 && it.sizeBytes == file.sizeBytes }, R.string.error_remote_file_changed)
         val temp = gateway.stageVerifiedDownload(context, file)
         try {
             currentCoroutineContext().ensureActive()
@@ -217,14 +214,14 @@ internal class AudioBackupWorkflow(
         require(destination.scheme == "content")
         try {
             if (!AudioBackupPlanner.verifyDownloaded(file, verifiedTemp.inputStream()))
-                throw IOException("Backup temporaneo non integro")
+                throw UserFacingIOException(R.string.error_temporary_backup_corrupt)
             val target = context.contentResolver.openOutputStream(destination, "w")
-                ?: throw IOException("Destinazione non scrivibile")
+                ?: throw UserFacingIOException(R.string.error_destination_not_writable)
             target.use { output -> verifiedTemp.inputStream().use { it.copyTo(output) } }
             val check = context.contentResolver.openInputStream(destination)
-                ?: throw IOException("Impossibile verificare il ripristino")
+                ?: throw UserFacingIOException(R.string.error_restore_not_verifiable)
             if (!AudioBackupPlanner.verifyDownloaded(file, check))
-                throw IOException("Verifica SHA-256 del file ripristinato fallita")
+                throw UserFacingIOException(R.string.error_restore_sha_mismatch)
         } finally { verifiedTemp.delete() }
     }
     /**
@@ -238,29 +235,23 @@ internal class AudioBackupWorkflow(
         allowMetered: Boolean,
         onProgress: (completed: Int, total: Int) -> Unit,
     ): RestoreSummary = withContext(Dispatchers.IO) {
-        require(selected.isNotEmpty() && selected.size <= 5000) {
-            "Ripristino limitato a 5000 brani per operazione"
-        }
-        require(destinationTree.scheme == "content") { "Scegli una cartella con Android" }
+        requireUserFacing(selected.isNotEmpty() && selected.size <= 5000, R.string.error_restore_limit)
+        requireUserFacing(destinationTree.scheme == "content", R.string.error_choose_folder_with_android)
         validateNetwork(allowMetered)
         val (folderId, account) = folder(create = false)
-            ?: throw IOException("Nessun backup Drive disponibile")
+            ?: throw UserFacingIOException(R.string.error_no_drive_backup)
         val remote = gateway.listBackedUpFiles(folderId)
         AudioBackupPlanner.requireValid(
             AudioBackupManifest(1, folderId, account, remote), folderId, account)
         val byId = remote.associateBy { it.remoteFileId }
         selected.forEach { file ->
             val current = byId[file.remoteFileId]
-            require(current != null && current.sha256 == file.sha256 &&
-                current.sizeBytes == file.sizeBytes && current.name == file.name) {
-                "Il contenuto Drive è cambiato, aggiorna l'elenco"
-            }
+            requireUserFacing(current != null && current.sha256 == file.sha256 &&
+                current.sizeBytes == file.sizeBytes && current.name == file.name, R.string.error_drive_content_changed)
         }
         val target = DocumentFile.fromTreeUri(context, destinationTree)
-            ?: throw IOException("Cartella destinazione non accessibile")
-        require(target.isDirectory && target.canWrite()) {
-            "Cartella selezionata non scrivibile"
-        }
+            ?: throw UserFacingIOException(R.string.error_destination_folder_inaccessible)
+        requireUserFacing(target.isDirectory && target.canWrite(), R.string.error_selected_folder_not_writable)
         val existing = target.listFiles()
         val takenNames = existing.mapNotNull { it.name }.toMutableSet()
         val knownUris = existing.mapTo(mutableSetOf()) { it.uri }
@@ -298,9 +289,9 @@ internal class AudioBackupWorkflow(
                 try {
                     currentCoroutineContext().ensureActive()
                     val newDoc = target.createFile(file.mimeType, name)
-                        ?: throw IOException("Impossibile creare " + name)
+                        ?: throw UserFacingIOException(R.string.error_restore_create_failed, listOf(name))
                     if (!knownUris.add(newDoc.uri))
-                        throw IOException("Il provider ha restituito un documento già presente")
+                        throw UserFacingIOException(R.string.error_provider_returned_existing)
                     created = newDoc
                     restoreToDocument(file, temporary, newDoc.uri)
                     val actualName = newDoc.name ?: name
