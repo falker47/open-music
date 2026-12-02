@@ -28,6 +28,8 @@ jobs:
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Check GitHub Pages site and privacy policy
+        run: python3 scripts/site.py check
       - name: No hard-coded UI text in migrated files (i18n)
         run: python3 scripts/check_ui_literals.py
       - name: Java 17
@@ -92,6 +94,11 @@ jobs:
                   f"{group}={size}" for group, size in sorted(groups.items())
               ))
           PY
+
+      # Release surface (F3 #10, docs/RELEASE_SURFACE.md): only allowlisted permissions
+      # and network hosts, never lrc.red; self-tests with a fake permission and fake hosts.
+      - name: Check release permissions and network hosts
+        run: scripts/check-release-surface.sh
 
       # PRs and runs without the owner's key exercise the QA variant with an
       # ephemeral certificate, but NEVER publish those incompatible APKs.
