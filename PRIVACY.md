@@ -34,28 +34,30 @@ Altri audio), la cache delle impronte e, se usi Google Drive, lo stato della
 sincronizzazione. Questi dati escono dal dispositivo solo nei casi descritti più sotto:
 Google Drive, backup di Android e file che esporti tu.
 
-Una playlist esportata in JSON contiene nomi, ordine e metadati dei brani con le impronte
-SHA-256, senza percorsi del dispositivo, indirizzi interni dei file né credenziali. Il
-file va dove scegli tu.
+Una playlist esportata in JSON contiene il nome della playlist e, per ogni brano, titolo,
+artista, album, durata, nome del file e impronta SHA-256, senza percorsi del dispositivo,
+indirizzi interni dei file né credenziali. Il file va dove scegli tu.
 
 ### Google Drive (facoltativo)
 
 Open Music usa Google Drive solo se lo colleghi tu, e chiede l'accesso solo per la funzione
 che stai usando. Le autorizzazioni sono due e distinte.
 
-- **Sincronizzazione delle playlist** (`drive.appdata`). Le revisioni delle playlist (nomi, ordine, metadati dei brani e impronte SHA-256) sono salvate nella cartella dati dell'app sul tuo Google Drive, nascosta e accessibile solo a Open Music. Ogni sincronizzazione la avvii tu.
+- **Sincronizzazione delle playlist** (`drive.appdata`). Le revisioni delle playlist, con gli stessi dati dell'esportazione JSON, sono salvate nella cartella dati dell'app sul tuo Google Drive, nascosta e accessibile solo a Open Music. Ogni sincronizzazione la avvii tu.
 - **Backup e ripristino dell'audio** (`drive.file`). Open Music carica le copie dei brani che scegli, o dell'intera libreria se lo chiedi, nella cartella «Open Music Audio Backup» del tuo Google Drive, con un elenco che riporta nome, dimensione, tipo e impronta SHA-256 di ogni file. Con questa autorizzazione l'app vede solo i file che ha creato lei. Il caricamento automatico resta spento finché non lo attivi, e funziona solo con l'app aperta e su Wi-Fi o su una rete senza limiti di traffico. Il ripristino salva i file nella cartella che scegli, ne verifica l'impronta e non sovrascrive file esistenti.
 
 L'accesso passa dai servizi Google Play. Il token di accesso resta in memoria solo per
 l'operazione in corso e l'app non lo salva né lo esporta. Per riconoscere l'account
-collegato l'app conserva un identificativo anonimo fornito da Drive, non il tuo indirizzo
-email. I dati viaggiano dal dispositivo a Google in HTTPS, senza passare da altri server.
+collegato l'app conserva, sul dispositivo e nell'elenco del backup, un identificativo opaco
+fornito da Drive, non il tuo indirizzo email. I dati viaggiano dal dispositivo a Google in HTTPS, senza passare da altri server.
 Per i file salvati su Google Drive vale l'[informativa privacy di Google](https://policies.google.com/privacy).
 
 Puoi scollegare Drive dall'app in qualsiasi momento e revocare l'accesso dalle
 [impostazioni del tuo account Google](https://myaccount.google.com/connections).
 Scollegare Drive non cancella i file già caricati: restano nel tuo Drive finché non li
-elimini tu.
+elimini tu. La cartella «Open Music Audio Backup» si elimina come qualsiasi cartella di
+Drive; i dati nascosti delle playlist si eliminano dalle impostazioni di Google Drive sul
+web, in «Gestisci app», con l'opzione per eliminare i dati nascosti di Open Music.
 
 ### Backup di Android
 
@@ -126,27 +128,31 @@ audio), the fingerprint cache and, if you use Google Drive, the sync state. This
 leaves the device only in the cases described below: Google Drive, Android backup and files
 you export.
 
-A playlist exported as JSON contains track names, order and metadata with their SHA-256
-fingerprints, without device paths, internal file addresses or credentials. The file goes
-wherever you choose.
+A playlist exported as JSON contains the playlist name and, for each track, title, artist,
+album, duration, file name and SHA-256 fingerprint, without device paths, internal file
+addresses or credentials. The file goes wherever you choose.
 
 ### Google Drive (optional)
 
 Open Music uses Google Drive only if you connect it, and asks for access only for the
 feature you are using. There are two separate permissions.
 
-- **Playlist sync** (`drive.appdata`). Playlist revisions (names, order, track metadata and SHA-256 fingerprints) are stored in the app data folder of your Google Drive, which is hidden and accessible only to Open Music. You start each sync yourself.
+- **Playlist sync** (`drive.appdata`). Playlist revisions, with the same data as a JSON export, are stored in the app data folder of your Google Drive, which is hidden and accessible only to Open Music. You start each sync yourself.
 - **Audio backup and restore** (`drive.file`). Open Music uploads copies of the tracks you choose, or of your whole library if you ask, to the "Open Music Audio Backup" folder in your Google Drive, with a list of each file's name, size, type and SHA-256 fingerprint. With this permission the app sees only the files it created. Automatic upload stays off until you turn it on, and it runs only while the app is open and on Wi-Fi or an unmetered network. Restore saves files to the folder you choose, checks their fingerprint and never overwrites existing files.
 
 Access goes through Google Play services. The access token stays in memory only for the
 current operation, and the app neither stores nor exports it. To recognize the connected
-account the app keeps an anonymous identifier provided by Drive, not your email address.
+account the app keeps an opaque identifier provided by Drive, on the device and in the
+backup list, not your email address.
 Data travels from your device to Google over HTTPS, without going through any other server.
 Files stored in Google Drive are covered by [Google's privacy policy](https://policies.google.com/privacy).
 
 You can disconnect Drive from the app at any time and revoke access from your
 [Google Account settings](https://myaccount.google.com/connections). Disconnecting Drive
-doesn't delete files already uploaded: they stay in your Drive until you delete them.
+doesn't delete files already uploaded: they stay in your Drive until you delete them. You
+can delete the "Open Music Audio Backup" folder like any Drive folder; the hidden playlist
+data is deleted from Google Drive settings on the web, under "Manage apps", with the option
+to delete Open Music's hidden app data.
 
 ### Android backup
 
