@@ -35,4 +35,4 @@ Kotlin, Jetpack Compose, Media3 (ExoPlayer + MediaSessionService), modulo `core`
 - **Test chiuso:** trovare 12 tester attivi per 14 giorni è un vincolo umano, non tecnico.
 - **Debito QA:** molte funzioni sono scritte ma non provate su dispositivo; il cambio di ID pacchetto obbliga a reinstallare le QA attuali.
 - **Pagine da 16 KB:** `libandroidx.graphics.path.so` è ancora da verificare per arm64 e x86_64.
-- **Nome "Open Music":** nessuna ricerca sui marchi fatta finora.
+- **Nome "Open Music":** ricerca D1 fatta il 01/12/2026 (#7). Il nome resta con un rischio residuo accettato, soprattutto per il marchio francese «OpenMusic» dell'IRCAM in classe 9 (vedi [DECISIONS.md](DECISIONS.md)).
