@@ -46,7 +46,8 @@ internal fun AboutDialog(onDismiss: () -> Unit) {
         title = { Text(stringResource(R.string.about_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Open Music", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.about_app_name),
+                    style = MaterialTheme.typography.titleMedium)
                 Text(version, style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.about_summary),
                     style = MaterialTheme.typography.bodyMedium)
