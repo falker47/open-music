@@ -59,3 +59,24 @@ Compare the actual tracks above under the new scored MediaStore + embedded-metad
 - Confirm that the new two-line diagnostic separates **Libreria** indexing time, **SHA** time and **matching** time, alongside the count *verified/total*; do not confuse the count with the total inventory when early completion succeeds. Record counts and times, not private filenames or audio bytes.
 - For (a)/(c), early completion is allowed only when all playlist entries are verified EXACT, retaining order/duplicates. For (d)/(e), all local audio must still be SHA checked before any final MISSING or metadata result. Manual add after early completion must insert a verified local copy and show it as available; it must not spuriously disappear.
 - Repeat cancellation mid-analysis, corrupted/unchanged SHA cache, unavailable audio, full restart, Mini-player/background audio, classification and cloud manual sync smoke. Successful CI does not establish device speed or OAuth correctness.
+
+## Relink QA with synthetic audio (F6, #13)
+
+Use test tones, never private audio. `python3 scripts/qa_relink_fixtures.py OUT_DIR`
+writes six FLAC files to copy to `Music/OMQA/` on the phone and `omqa-f6-import.json`
+(portable playlist v1). The output is deterministic, so the SHA-256 values in the
+register in #13 can be checked again.
+
+1. Rescan, create a playlist with `Relink 1`–`4` (copy A), add `Relink 1` again:
+   the chooser must show «Già presente». Export and check the JSON: no `content://`,
+   no paths, only file names in `filename_hint`.
+2. With the phone's file manager: rename `OMQA 01`, move `OMQA 02` to another folder,
+   delete `OMQA 03` and `OMQA 04 copia A`. Rescan. Expected: 1 and 2 available (EXACT),
+   3 «Mancante» in its position, 4 «Da verificare» and never linked to copy B.
+3. Import `omqa-f6-import.json` from local storage and again from Drive through the
+   system picker. Expected: order 5, 1, 5, 2, 6, 4, 1 with duplicates; `Relink 6`
+   «Mancante»; `Relink 4` (copy C, never on the phone) not linked to A or B.
+
+Dry run on the API 36 emulator with the debug build of `a571993` (2 December 2026):
+all expected results above, except that the file manager was replaced by `mv`/`rm`
+over adb. This is not a device PASS.
