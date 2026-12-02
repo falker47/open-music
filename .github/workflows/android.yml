@@ -287,6 +287,11 @@ jobs:
       - name: Self-test release AAB gate with disposable upload key (never published)
         run: scripts/test-release-bundle-checks.sh
 
+      # 16 KB pages (F10 #17): 64-bit .so in the unsigned release AAB and in the split
+      # APKs bundletool makes from it; self-test with unaligned samples. No key involved.
+      - name: Check 16 KB page alignment of release native libraries
+        run: scripts/check-16kb-alignment.sh
+
       - name: Check upload signing availability
         id: upload_signing
         env:

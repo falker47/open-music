@@ -32,8 +32,12 @@ Questo registro non è una certificazione del comportamento su dispositivo.
 - Il workflow PR misura dimensioni di APK debug, APK release, AAB e quota
   compressa DEX/native/risorse; le dimensioni di download per dispositivo
   vanno verificate con bundletool o Play Console, non dedotte dall'AAB.
-- Se presenti librerie native di terzi, verificarne la compatibilità con
-  pagine di memoria da 16 KB e l'allineamento ELF/APK/AAB.
+- Pagine di memoria da 16 KB: il job `play-bundle` controlla a ogni run le `.so`
+  arm64-v8a e x86_64 dell'AAB release (segmenti LOAD ELF ≥ 16 KB) e, negli APK
+  divisi che bundletool ne genera, l'allineamento zip delle `.so` non compresse
+  (`zipalign -c -P 16`); un self-test con campioni non allineati deve fallire
+  ([`scripts/check-16kb-alignment.sh`](../scripts/check-16kb-alignment.sh), F10 #17).
+  Oggi l'unica libreria nativa è `libandroidx.graphics.path.so` (graphics-path 1.0.1), conforme.
 
 ## Test Android reali ancora da eseguire
 
