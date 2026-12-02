@@ -22,9 +22,9 @@ certificazione del comportamento su dispositivo.
 - La configurazione release usa R8 e resource shrinking. La build `qa`
   rimane firmata stabilmente e non minificata; la variante `qaOptimized`
   usa R8 e **la medesima chiave QA** per il test sul dispositivo.
-- `bundleRelease` genera un AAB **preparatorio non firmato**.
-  L'upload su Play richiede una **nuova chiave di upload dedicata**, la
-  configurazione Play App Signing e l'OAuth Android con il certificato Play.
+- `bundleRelease` è firmato solo con la **chiave di upload dedicata**
+  (secret `OPEN_MUSIC_UPLOAD_SIGNING`); senza, l'AAB resta non firmato e la CI
+  non lo pubblica. Regole, controlli e custodia in [RELEASE_SIGNING.md](RELEASE_SIGNING.md).
   La chiave QA NON diventa automaticamente una chiave di produzione.
 - Il workflow PR misura dimensioni di APK debug, APK release, AAB e quota
   compressa DEX/native/risorse; le dimensioni di download per dispositivo
@@ -61,7 +61,8 @@ certificazione del comportamento su dispositivo.
 - Dichiarazione `mediaPlayback` foreground service: descrizione, impatto
   interruzione e video dimostrativo richiesto in Play Console.
 - Chiave upload/Play App Signing e firma OAuth Android per certificato Play;
-  AAB definitivo firmato; versionCode e ID package da confermare.
+  ID package `io.github.falker47.openmusic` e regola del versionCode in
+  [RELEASE_SIGNING.md](RELEASE_SIGNING.md); resta la prova su Internal testing.
 - Scheda store: testo e screenshot accurati, icona, feature graphic,
   categoria, classificazione contenuti, target audience e dati di contatto.
 - Licenze/attribuzioni dipendenze e asset: audit della release ridotta.

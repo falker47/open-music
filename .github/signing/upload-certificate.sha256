@@ -1,0 +1,4 @@
+# PUBLIC SHA-256 fingerprint of the Play UPLOAD certificate (not a secret).
+# CI refuses to publish an AAB whose signer differs from the first non-comment line.
+# Fill it from the output of scripts/prepare-upload-signing.ps1 (docs/RELEASE_SIGNING.md).
+9B:CD:EC:65:D5:E3:BB:6B:BE:6E:DD:CE:0A:98:1E:2C:E7:1A:75:0E:10:53:8A:A3:14:89:53:A4:92:1F:85:18

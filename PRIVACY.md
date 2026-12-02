@@ -2,7 +2,7 @@
 
 Ultimo aggiornamento: 5 novembre 2026.
 
-**Applicazione:** Open Music (`app.openmusic`). **Sviluppatore:** progetto open source
+**Applicazione:** Open Music (`io.github.falker47.openmusic`). **Sviluppatore:** progetto open source
 [falker47/open-music](https://github.com/falker47/open-music). Per richieste relative
 alla privacy è disponibile il [canale di contatto del progetto](https://github.com/falker47/open-music/issues):
 non pubblicare dati personali o file musicali in issue pubbliche.

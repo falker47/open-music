@@ -65,7 +65,8 @@ secret.** Production signing is independent and not set up by this workflow.
    enable Google Drive API in a project controlled by the owner. Configure
    [Google Auth Platform](https://console.cloud.google.com/auth/overview)
    (Branding/Audience, test accounts while in Testing) and an **Android OAuth
-   client**, package name `app.openmusic`, SHA-1 copied from the
+   client**, package name `io.github.falker47.openmusic.qa` (QA builds; the store
+   package and its clients come with F8, see [RELEASE_SIGNING.md](RELEASE_SIGNING.md)), SHA-1 copied from the
    **published QA release's** `qa-signing-info.txt`. Configure/declare the
    **`https://www.googleapis.com/auth/drive.appdata`** scope. No OAuth
    client secret or `google-services.json` is needed by the Android
