@@ -65,7 +65,7 @@ a phone, plus an **unsigned preparatory AAB** (`app-release-unsigned.aab`).
 Both APKs share the persistent QA certificate and application ID. The AAB
 is **not** signed with a Play upload key and must never be uploaded to Play as-is.
 See [release gates](docs/PLAY_STORE_READINESS.md) and
-[privacy policy draft](PRIVACY.md).
+[privacy policy](PRIVACY.md) (published at <https://falker47.github.io/open-music/privacy/>).
 
 The source repository stays public under the MIT license. PR #1 remains
 draft: public test APKs are not stable releases or Play Store publication.

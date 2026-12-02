@@ -2,7 +2,7 @@
 
 **Stato:** bozza del 02/12/2026 (F3 #10), non ancora inviata in Play Console.
 Si basa sul codice di `main` dopo F3 e su [RELEASE_SURFACE.md](RELEASE_SURFACE.md).
-Va riletta insieme alla nuova `PRIVACY.md` di F2 (#9): le due devono dire le stesse cose.
+Confrontata il 02/12/2026 con `PRIVACY.md` (F2 #9): le due dicono le stesse cose; se ne cambia una, ricontrollare l'altra.
 
 ## Fatti dal codice
 
@@ -61,9 +61,9 @@ della guida Play).
 
 ## Punti da ricontrollare prima dell'invio
 
-1. **Privacy policy:** la nuova `PRIVACY.md` di F2 (#9) non è ancora su `main`.
-   Confrontarla con questa bozza voce per voce (dati su Drive, cancellazione,
-   backup Android, nessun testo da Internet).
+1. **Privacy policy:** confrontata il 02/12/2026 con `PRIVACY.md` (F2 #9). Dati su Drive,
+   cancellazione, «Scollega» che non cancella i file, backup Android, identificativo opaco
+   al posto dell'email e nessun testo da Internet coincidono.
 2. **`permissionId` nel manifest del backup:** è un ID di Drive che torna solo nel Drive
    dello stesso utente. Da decidere se dichiararlo anche come «Informazioni personali ›
    ID utente» (facoltativo, funzionalità). Nel dubbio, dichiararlo è la scelta prudente.
