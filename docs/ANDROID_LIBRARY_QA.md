@@ -74,10 +74,16 @@ register in #13 can be checked again.
 2. With the phone's file manager: rename `OMQA 01`, move `OMQA 02` to another folder,
    delete `OMQA 03` and `OMQA 04 copia A`. Rescan. Expected: 1 and 2 available (EXACT),
    3 «Mancante» in its position, 4 «Da verificare» and never linked to copy B.
-3. Import `omqa-f6-import.json` from local storage and again from Drive through the
-   system picker. Expected: order 5, 1, 5, 2, 6, 4, 1 with duplicates; `Relink 6`
-   «Mancante»; `Relink 4` (copy C, never on the phone) not linked to A or B.
+3. Import `omqa-f6-import.json` from local storage through the system picker.
+   Expected: order 5, 1, 5, 2, 6, 4, 1 with duplicates; `Relink 6` «Mancante»;
+   `Relink 4` (copy C, never on the phone) not linked to A or B.
+4. Cloud import: export a small playlist to Drive through the system picker, delete
+   it on the phone, then import it from Drive. A playlist whose ID is already on
+   the phone is refused, so the delete comes first.
 
 Dry run on the API 36 emulator with the debug build of `a571993` (2 December 2026):
 all expected results above, except that the file manager was replaced by `mv`/`rm`
 over adb. This is not a device PASS.
+
+Device PASS on the Play internal testing build 60539187 (2 December 2026), driven
+over wireless adb and confirmed by the owner: register in the #13 comments.
