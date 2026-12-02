@@ -76,4 +76,13 @@ Per un AAB firmato da un branch che non è `main`/`feat/**`/`fix/**`: avvio manu
 | Certificato | SHA-1 | SHA-256 |
 | --- | --- | --- |
 | Upload (`openmusic-upload`) | `40:A9:B2:DC:2B:9D:9D:64:77:0F:38:98:6C:AA:AA:38:10:97:AF:2C` | `9B:CD:EC:65:D5:E3:BB:6B:BE:6E:DD:CE:0A:98:1E:2C:E7:1A:75:0E:10:53:8A:A3:14:89:53:A4:92:1F:85:18` |
-| Firma app (Play App Signing) | da compilare | da compilare |
+| Firma app, chiave in uso: classica | `7C:C0:B8:7E:93:E3:05:C1:37:8C:25:85:7E:D5:14:FF:2E:92:59:DD` | `97:47:24:15:B5:69:4A:27:90:83:50:65:9B:45:D8:36:71:4E:B8:90:54:1C:DF:71:03:B8:B9:D3:76:72:84:86` |
+| Firma app, chiave in uso: post-quantistica (beta) | `41:CD:84:D7:9C:05:5F:51:94:F1:FC:8E:D8:62:48:8B:D8:EA:F7:39` | `44:73:DE:EF:08:9E:B6:1C:30:02:D2:30:3C:17:40:70:C1:A3:50:56:15:0F:B6:7A:BC:E8:92:18:F3:9F:13:B9` |
+| Firma app, chiave precedente (primo uso 02/12/2026 09:12) | `DC:37:FE:14:43:22:6C:49:77:9F:86:46:57:6C:00:5B:2F:DB:DA:43` | `2B:A1:81:7E:D0:6F:A7:58:A8:89:74:3F:7A:A5:88:7B:7F:D3:15:F7:3F:AD:F0:1E:03:C7:8F:82:18:8C:2E:E6` |
+
+Fonte: Play Console → Open Music → Integrità dell'app → Firma dell'app, letta il 02/12/2026 dopo la prima release
+di test interno (`versionCode` 60510810, commit `8c791d6`). Play ha creato l'app con Play App Signing e chiave generata da Google:
+la chiave «in uso» è predisposta per la crittografia post-quantistica e ha due certificati; la pagina elenca anche una
+chiave «precedente», che è l'unica nello snippet Digital Asset Links proposto da Play.
+**Per F8:** prima di registrare il client OAuth Android, verifica quale SHA-1 vede Android sull'app installata dal Play Store
+(`apksigner verify --print-certs` sull'APK estratto dal telefono con `adb`); se resta il dubbio, registra un client per ciascuno SHA-1 di firma app.
