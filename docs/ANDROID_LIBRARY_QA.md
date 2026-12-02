@@ -14,14 +14,15 @@ the Android build; actual Android UI behavior and I/O timings need device testin
   the compact chooser. Test import, export, Ricollega and track actions.
 
 ## Hash timing measurements
-The playlist view displays the most recent operation's duration in
-milliseconds, how many SHA digests were recomputed and how many came from the
-persistent private cache.
+Since `26df30e` the app no longer shows the duration of the last analysis or
+how many SHA digests were recomputed. Time each run from the tap to the
+end-of-check message (Italian: «SHA verificati N/M») and record the method
+with the figure.
 
 1. Cold run: with the same installed APK, import the first portable playlist
-   and record the displayed duration and recomputed file count.
+   and record the time.
 2. Warm run: import a second portable playlist with a different playlist ID
-   and unchanged local audio. Record duration and recomputed count.
+   and unchanged local audio. Record the time.
 3. Selectively changed run: alter one device audio file, rescan and record
    the same metrics. Repeat after restarting the app if possible.
 4. During analysis confirm progressive SHA results; cancel and check that
