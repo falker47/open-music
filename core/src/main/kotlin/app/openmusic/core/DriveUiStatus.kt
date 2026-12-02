@@ -6,10 +6,11 @@ enum class DriveUiPhase {
     LOADING, CONFLICT, ERROR, DISCONNECTED, DELETION_PENDING, MISSING_LOCAL, PENDING, SYNCED
 }
 
+/** The app translates [phase]; [detail] is the already translated error, if any. */
 data class DriveUiStatus(
     val phase: DriveUiPhase,
-    val label: String,
     val tone: DriveUiTone,
+    val detail: String? = null,
 )
 
 object DriveUiStatusResolver {
@@ -23,21 +24,20 @@ object DriveUiStatusResolver {
         pendingChanges: Boolean,
     ): DriveUiStatus = when {
         !localLoaded -> DriveUiStatus(
-            DriveUiPhase.LOADING, "Caricamento playlist", DriveUiTone.NEUTRAL)
+            DriveUiPhase.LOADING, DriveUiTone.NEUTRAL)
         hasConflict -> DriveUiStatus(
-            DriveUiPhase.CONFLICT, "Conflitto: scegli una versione", DriveUiTone.ERROR)
+            DriveUiPhase.CONFLICT, DriveUiTone.ERROR)
         syncError != null -> DriveUiStatus(
-            DriveUiPhase.ERROR, syncError.ifBlank { "Errore di sincronizzazione" }, DriveUiTone.ERROR)
+            DriveUiPhase.ERROR, DriveUiTone.ERROR, syncError.ifBlank { null })
         !linked -> DriveUiStatus(
-            DriveUiPhase.DISCONNECTED, "Non collegato", DriveUiTone.NEUTRAL)
+            DriveUiPhase.DISCONNECTED, DriveUiTone.NEUTRAL)
         deletionPending -> DriveUiStatus(
-            DriveUiPhase.DELETION_PENDING,
-            "Eliminazione playlist da confermare su Drive", DriveUiTone.ATTENTION)
+            DriveUiPhase.DELETION_PENDING, DriveUiTone.ATTENTION)
         missingLocal -> DriveUiStatus(
-            DriveUiPhase.MISSING_LOCAL, "Playlist locali mancanti · verifica Drive", DriveUiTone.ATTENTION)
+            DriveUiPhase.MISSING_LOCAL, DriveUiTone.ATTENTION)
         pendingChanges -> DriveUiStatus(
-            DriveUiPhase.PENDING, "Da sincronizzare", DriveUiTone.ATTENTION)
+            DriveUiPhase.PENDING, DriveUiTone.ATTENTION)
         else -> DriveUiStatus(
-            DriveUiPhase.SYNCED, "Sincronizzato", DriveUiTone.SUCCESS)
+            DriveUiPhase.SYNCED, DriveUiTone.SUCCESS)
     }
 }

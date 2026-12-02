@@ -51,11 +51,18 @@ data class CloudCheckpoint(
 
 enum class CloudSyncAction { NONE, UPLOAD, DOWNLOAD, ADOPT, ADOPT_TOMBSTONE, CONFLICT }
 
+/** Why a playlist needs the user's choice. The app shows it translated. */
+enum class CloudConflictReason {
+    IDENTITY_MISMATCH, INVALID_HISTORY, CONCURRENT_EDITS, MISSING_REVISIONS,
+    CHECKPOINT_MISMATCH, DELETED_ON_DRIVE, DELETED_ON_PHONE, MISSING_REMOTE_HISTORY,
+    LOCAL_MISSING,
+}
+
 /** Separate forks are never silently merged or discarded. */
 data class CloudSyncDecision(
     val action: CloudSyncAction,
     val heads: List<CloudRevision>,
-    val reason: String = "",
+    val reason: CloudConflictReason? = null,
 ) {
     val head: CloudRevision? get() = heads.singleOrNull()
 }
@@ -109,17 +116,17 @@ object CloudSyncPlanner {
         locallyDeleted: Boolean = false,
     ): CloudSyncDecision {
         if (revisions.any { it.playlistId != playlistId })
-            return CloudSyncDecision(CloudSyncAction.CONFLICT, emptyList(), "Identità playlist incongruente")
+            return CloudSyncDecision(CloudSyncAction.CONFLICT, emptyList(), CloudConflictReason.IDENTITY_MISMATCH)
         val heads = heads(revisions)
-            ?: return CloudSyncDecision(CloudSyncAction.CONFLICT, emptyList(), "Cronologia remota non valida")
+            ?: return CloudSyncDecision(CloudSyncAction.CONFLICT, emptyList(), CloudConflictReason.INVALID_HISTORY)
         if (heads.size > 1)
-            return CloudSyncDecision(CloudSyncAction.CONFLICT, heads, "Modifiche concorrenti")
+            return CloudSyncDecision(CloudSyncAction.CONFLICT, heads, CloudConflictReason.CONCURRENT_EDITS)
         val remote = heads.singleOrNull()
         if (checkpoint != null) {
             val acknowledged = revisions.firstOrNull {
                 it.revisionId == checkpoint.revisionId
             } ?: return CloudSyncDecision(
-                CloudSyncAction.CONFLICT, heads, "Revisioni cloud mancanti",
+                CloudSyncAction.CONFLICT, heads, CloudConflictReason.MISSING_REVISIONS,
             )
             // A checkpoint is bound to BOTH revision and content. A remote
             // document with the same ID but different digest must never be
@@ -128,7 +135,7 @@ object CloudSyncPlanner {
                 acknowledged.deleted != checkpoint.deleted ||
                 (acknowledged.deleted && !locallyDeleted)
             ) return CloudSyncDecision(
-                CloudSyncAction.CONFLICT, heads, "Checkpoint cloud non corrispondente",
+                CloudSyncAction.CONFLICT, heads, CloudConflictReason.CHECKPOINT_MISMATCH,
             )
         }
         // A tombstone is an explicit, append-only revision; never resurrect a
@@ -137,7 +144,7 @@ object CloudSyncPlanner {
             return if (localDigest == null)
                 CloudSyncDecision(CloudSyncAction.ADOPT_TOMBSTONE, heads)
             else CloudSyncDecision(CloudSyncAction.CONFLICT, heads,
-                "Eliminata su Drive; la copia sul telefono è ancora presente")
+                CloudConflictReason.DELETED_ON_DRIVE)
         }
         // A local deletion must survive the next sync. The user decides whether
         // to restore the cloud snapshot or append a remote tombstone.
@@ -145,7 +152,7 @@ object CloudSyncPlanner {
             return if (remote == null && checkpoint == null)
                 CloudSyncDecision(CloudSyncAction.NONE, heads)
             else CloudSyncDecision(CloudSyncAction.CONFLICT, heads,
-                "Eliminata sul telefono; la versione Drive esiste ancora")
+                CloudConflictReason.DELETED_ON_PHONE)
         }
         if (checkpoint == null) {
             val action = when {
@@ -158,9 +165,9 @@ object CloudSyncPlanner {
             return CloudSyncDecision(action, heads)
         }
         if (remote == null)
-            return CloudSyncDecision(CloudSyncAction.CONFLICT, heads, "Cronologia remota mancante")
+            return CloudSyncDecision(CloudSyncAction.CONFLICT, heads, CloudConflictReason.MISSING_REMOTE_HISTORY)
         if (localDigest == null)
-            return CloudSyncDecision(CloudSyncAction.CONFLICT, heads, "Playlist locale assente")
+            return CloudSyncDecision(CloudSyncAction.CONFLICT, heads, CloudConflictReason.LOCAL_MISSING)
         val localChanged = localDigest != checkpoint.playlistDigest
         val remoteChanged = remote.revisionId != checkpoint.revisionId
         val action = when {

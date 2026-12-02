@@ -3,7 +3,8 @@ package app.openmusic
 import java.io.File
 import java.io.IOException
 
-internal class BackupAccountMismatch : IOException("Account Drive diverso: backup non modificato")
+internal class BackupAccountMismatch :
+    UserFacingIOException(R.string.error_backup_account_mismatch)
 
 /** Device-local consent for exactly one Drive permissionId. */
 internal class AudioBackupConsent(noBackupDirectory: File) {
@@ -27,7 +28,7 @@ internal class AudioBackupConsent(noBackupDirectory: File) {
 
     fun revoke() {
         if (!marker.delete() && marker.exists())
-            throw IOException("Impossibile disattivare il backup automatico")
+            throw UserFacingIOException(R.string.error_auto_backup_not_disabled)
     }
 
     fun resolveFolder(
@@ -41,7 +42,7 @@ internal class AudioBackupConsent(noBackupDirectory: File) {
             (savedFolder != null && boundAccount == null))
             throw BackupAccountMismatch()
         if (automatic && (boundAccount == null || account() != authorizedAccount))
-            throw IOException("Backup automatico non autorizzato per questo account")
+            throw UserFacingIOException(R.string.error_auto_backup_not_authorized)
         return lookup(savedFolder)
     }
 }

@@ -27,18 +27,18 @@ internal fun rememberAudioBackupDriveAccess(
     fun receive(result: AuthorizationResult) {
         if (result.grantedScopes.orEmpty().contains(AUDIO_BACKUP_SCOPE) &&
             !result.accessToken.isNullOrBlank()) success(result.accessToken!!)
-        else failure("Autorizzazione Drive per backup audio non concessa")
+        else failure(context.getString(R.string.error_backup_drive_not_granted))
     }
 
     val chooser = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult(),
     ) { reply ->
         if (reply.resultCode != Activity.RESULT_OK || reply.data == null)
-            failure("Autorizzazione backup audio annullata")
+            failure(context.getString(R.string.error_backup_authorization_cancelled))
         else try {
             receive(client.getAuthorizationResultFromIntent(reply.data!!))
         } catch (_: Exception) {
-            failure("Autorizzazione backup audio non riuscita")
+            failure(context.getString(R.string.error_backup_authorization_failed))
         }
     }
 
@@ -49,10 +49,10 @@ internal fun rememberAudioBackupDriveAccess(
             .addOnSuccessListener { result ->
                 if (result.hasResolution()) {
                     val sender = result.pendingIntent?.intentSender
-                    if (sender == null) failure("Account Drive non disponibile")
+                    if (sender == null) failure(context.getString(R.string.error_drive_account_unavailable))
                     else chooser.launch(IntentSenderRequest.Builder(sender).build())
                 } else receive(result)
             }
-            .addOnFailureListener { failure("Google Drive backup non disponibile") }
+            .addOnFailureListener { failure(context.getString(R.string.error_drive_backup_unavailable)) }
     }
 }

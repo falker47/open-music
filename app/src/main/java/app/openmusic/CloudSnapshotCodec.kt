@@ -23,36 +23,28 @@ internal object CloudSnapshotCodec {
         .put("deleted", revision.deleted)
 
     fun parse(file: DriveAppDataGateway.FileMeta): CloudRevision {
-        require(file.name.startsWith(PREFIX) && file.name != BINDING_NAME) {
-            "Documento cloud non riconosciuto"
-        }
-        require(file.description != null && file.description.length <= 4096) {
-            "Metadati cloud mancanti"
-        }
+        requireUserFacing(file.name.startsWith(PREFIX) && file.name != BINDING_NAME, R.string.error_cloud_document_unknown)
+        requireUserFacing(file.description != null && file.description.length <= 4096, R.string.error_cloud_metadata_missing)
         val json = JSONObject(file.description)
-        require(json.optInt("schema") == 1) { "Versione cloud non supportata" }
+        requireUserFacing(json.optInt("schema") == 1, R.string.error_cloud_version_unsupported)
         val playlistId = json.getString("playlistId")
         val revisionId = json.getString("revisionId")
         val digest = json.getString("digest")
-        require(playlistId.isNotBlank() && playlistId.length <= 250) { "ID playlist cloud non valido" }
-        require(revisionId == UUID.fromString(revisionId).toString() &&
-            file.name == name(revisionId)) { "Revisione cloud non valida" }
-        require(Regex("[a-f0-9]{64}").matches(digest)) { "Impronta cloud non valida" }
+        requireUserFacing(playlistId.isNotBlank() && playlistId.length <= 250, R.string.error_cloud_playlist_id_invalid)
+        requireUserFacing(revisionId == UUID.fromString(revisionId).toString() &&
+            file.name == name(revisionId), R.string.error_cloud_revision_invalid)
+        requireUserFacing(Regex("[a-f0-9]{64}").matches(digest), R.string.error_cloud_digest_invalid)
         val array = json.getJSONArray("parents")
-        require(array.length() <= 20) { "Cronologia cloud troppo articolata" }
+        requireUserFacing(array.length() <= 20, R.string.error_cloud_history_too_complex)
         val parents = List(array.length()) { array.getString(it) }
-        require(parents.all { p -> p == UUID.fromString(p).toString() }) {
-            "Cronologia cloud non valida"
-        }
+        requireUserFacing(parents.all { p -> p == UUID.fromString(p).toString() }, R.string.error_cloud_history_invalid)
         return CloudRevision(playlistId, revisionId, parents, digest,
             json.optBoolean("deleted", false))
     }
 
     fun encode(revision: CloudRevision, playlist: PortablePlaylist): String {
-        require(!revision.deleted && revision.playlistId == playlist.playlistId &&
-            revision.playlistDigest == CloudPlaylistDigest.of(playlist)) {
-            "Snapshot locale incongruente"
-        }
+        requireUserFacing(!revision.deleted && revision.playlistId == playlist.playlistId &&
+            revision.playlistDigest == CloudPlaylistDigest.of(playlist), R.string.error_local_snapshot_inconsistent)
         return JSONObject().put("schema", 1)
             .put("revision", metadata(revision))
             .put("playlist", PortableJson.toObject(playlist))
@@ -61,26 +53,22 @@ internal object CloudSnapshotCodec {
 
     /** A deletion is revision metadata only: no audio or playlist snapshot is removed remotely. */
     fun encodeDeleted(revision: CloudRevision): String {
-        require(revision.deleted) { "Revisione di eliminazione non valida" }
+        requireUserFacing(revision.deleted, R.string.error_cloud_deletion_invalid)
         return JSONObject().put("schema", 1).put("revision", metadata(revision)).toString()
     }
 
     fun decode(content: String, expected: CloudRevision): PortablePlaylist {
-        require(content.toByteArray(Charsets.UTF_8).size <= 2_000_000) {
-            "Playlist cloud troppo grande"
-        }
+        requireUserFacing(content.toByteArray(Charsets.UTF_8).size <= 2_000_000, R.string.error_cloud_playlist_too_large)
         val json = JSONObject(content)
-        require(json.optInt("schema") == 1) { "Snapshot cloud non supportato" }
+        requireUserFacing(json.optInt("schema") == 1, R.string.error_cloud_snapshot_unsupported)
         val info = json.getJSONObject("revision")
         val actual = parse(DriveAppDataGateway.FileMeta(
             "_", name(expected.revisionId), info.toString(),
         ))
-        require(actual == expected && !actual.deleted) { "Snapshot cloud alterato o differente" }
+        requireUserFacing(actual == expected && !actual.deleted, R.string.error_cloud_snapshot_altered)
         val playlist = PortableJson.fromObject(json.getJSONObject("playlist"))
-        require(playlist.playlistId == expected.playlistId &&
-            CloudPlaylistDigest.of(playlist) == expected.playlistDigest) {
-            "Impronta SHA-256 playlist cloud non corrispondente"
-        }
+        requireUserFacing(playlist.playlistId == expected.playlistId &&
+            CloudPlaylistDigest.of(playlist) == expected.playlistDigest, R.string.error_cloud_playlist_sha_mismatch)
         return playlist
     }
 
@@ -89,9 +77,9 @@ internal object CloudSnapshotCodec {
 
     fun decodeBinding(body: String): String {
         val json = JSONObject(body)
-        require(json.optInt("schema") == 1) { "Account cloud incompatibile" }
+        requireUserFacing(json.optInt("schema") == 1, R.string.error_cloud_account_incompatible)
         val id = json.getString("binding")
-        require(id == UUID.fromString(id).toString()) { "Identità cloud non valida" }
+        requireUserFacing(id == UUID.fromString(id).toString(), R.string.error_cloud_identity_invalid)
         return id
     }
 }

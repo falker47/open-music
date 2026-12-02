@@ -69,7 +69,8 @@ internal class DriveAudioBackupGateway(
         return out.toString(Charsets.UTF_8.name())
     }
 
-    private class UploadRejected(message: String) : IOException(message)
+    private class UploadRejected(messageId: Int, args: List<Any> = emptyList()) :
+        UserFacingIOException(messageId, args)
 
     private fun httpFailure(connection: HttpURLConnection, status: Int): IOException {
         if (status == 403) {
@@ -80,10 +81,12 @@ internal class DriveAudioBackupGateway(
             } catch (_: JSONException) { null } catch (_: IOException) { null }
             if (reasons != null && (0 until reasons.length()).any {
                     reasons.optJSONObject(it)?.optString("reason") == "storageQuotaExceeded"
-                }) return UploadRejected("Spazio Google Drive esaurito")
+                }) return UploadRejected(R.string.error_drive_storage_full)
         }
-        val message = "Drive backup HTTP " + status
-        return if (status in 500..599) IOException(message) else UploadRejected(message)
+        val args = listOf(status)
+        return if (status in 500..599)
+            UserFacingIOException(R.string.error_drive_backup_http, args)
+        else UploadRejected(R.string.error_drive_backup_http, args)
     }
 
     /** Drive's opaque permission ID provides an account guard without email access. */
@@ -176,7 +179,7 @@ internal class DriveAudioBackupGateway(
                     candidates.add(item.getString("id"))
             }
             if (candidates.size > 1)
-                throw IOException("Più cartelle Open Music Audio Backup: scelta ambigua")
+                throw UserFacingIOException(R.string.error_backup_folder_ambiguous)
             page = response.optString("nextPageToken").takeIf { it.isNotBlank() }
         } while (page != null)
         return candidates.singleOrNull()
@@ -232,7 +235,7 @@ internal class DriveAudioBackupGateway(
         val range = connection.getHeaderField("Range") ?: return 0L
         val end = Regex("bytes=0-([0-9]+)").matchEntire(range)?.groupValues?.get(1)?.toLongOrNull()
         if (end == null || end !in 0 until total)
-            throw UploadRejected("Drive ha confermato un intervallo non valido")
+            throw UploadRejected(R.string.error_drive_invalid_range)
         return end + 1
     }
 
@@ -241,7 +244,7 @@ internal class DriveAudioBackupGateway(
         if (code == 308) return ChunkAck(parseAck(connection, total))
         if (code != 200 && code != 201) throw httpFailure(connection, code)
         val id = JSONObject(readSuccess(connection)).getString("id")
-        if (id.isBlank()) throw UploadRejected("ID file remoto non confermato")
+        if (id.isBlank()) throw UploadRejected(R.string.error_remote_id_unconfirmed)
         return ChunkAck(total, id)
     }
 
@@ -301,17 +304,17 @@ internal class DriveAudioBackupGateway(
                     queryConfirmedOffset(session, total)
                 }
                 if (ack.confirmedOffset !in offset..(offset + count))
-                    throw UploadRejected("Drive ha confermato un offset non valido")
+                    throw UploadRejected(R.string.error_drive_invalid_offset)
                 ack.remoteFileId?.let { return it }
                 if (ack.confirmedOffset == offset) {
-                    if (++stalled > 2) throw IOException("Drive non ha accettato i dati di upload")
+                    if (++stalled > 2) throw UserFacingIOException(R.string.error_drive_upload_not_accepted)
                 } else {
                     offset = ack.confirmedOffset
                     stalled = 0
                 }
             }
             return queryConfirmedOffset(session, total).remoteFileId
-                ?: throw IOException("ID file remoto non confermato")
+                ?: throw UserFacingIOException(R.string.error_remote_id_unconfirmed)
         } catch (cancel: CancellationException) {
             runCatching { cancelUpload(session) }
             throw cancel
@@ -330,15 +333,14 @@ internal class DriveAudioBackupGateway(
     /** Verify size and SHA in private cache before any user-authorized SAF write. */
     fun stageVerifiedDownload(context: Context, file: AudioBackupFile): File {
         val id = file.remoteFileId ?: throw IllegalArgumentException("Missing remote file ID")
-        require(file.sizeBytes >= 0 && file.sizeBytes <= context.cacheDir.usableSpace) {
-            "Insufficient local storage"
-        }
+        requireUserFacing(file.sizeBytes >= 0 && file.sizeBytes <= context.cacheDir.usableSpace, R.string.error_insufficient_local_storage)
         val temp = File(context.cacheDir,
             "om-restore-" + UUID.randomUUID().toString() + ".part")
         val connection = connect(fileBase + "/" + encode(id) + "?alt=media", "GET")
         try {
             if (connection.responseCode !in 200..299)
-                throw IOException("Audio download HTTP " + connection.responseCode)
+                throw UserFacingIOException(R.string.error_audio_download_http,
+                    listOf(connection.responseCode))
             var count = 0L
             connection.inputStream.use { input ->
                 temp.outputStream().use { output ->
@@ -347,13 +349,13 @@ internal class DriveAudioBackupGateway(
                         val read = input.read(buffer)
                         if (read < 0) break
                         count += read
-                        if (count > file.sizeBytes) throw IOException("Oversized audio download")
+                        if (count > file.sizeBytes) throw UserFacingIOException(R.string.error_audio_download_oversized)
                         output.write(buffer, 0, read)
                     }
                 }
             }
             if (!AudioBackupPlanner.verifyDownloaded(file, temp.inputStream()))
-                throw IOException("Audio SHA-256 mismatch")
+                throw UserFacingIOException(R.string.error_audio_download_sha_mismatch)
             return temp
         } catch (error: Exception) {
             temp.delete()

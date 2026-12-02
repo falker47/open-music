@@ -2,7 +2,6 @@ package app.openmusic
 
 import android.content.Context
 import app.openmusic.core.*
-import java.io.IOException
 import java.time.Instant
 import java.util.UUID
 
@@ -14,7 +13,8 @@ internal data class CloudResolution(
     val observedHeads: Set<String>,
     val remoteRevisionId: String? = null,
 )
-internal data class CloudTrackPreview(val id: String, val name: String)
+/** [name] is null for an untitled track: the dialog shows a translated placeholder. */
+internal data class CloudTrackPreview(val id: String, val name: String?)
 internal data class CloudVersionPreview(
     val name: String,
     val trackCount: Int,
@@ -28,8 +28,7 @@ internal data class CloudVersionPreview(
                 playlist.name, playlist.tracks.size, playlist.updatedAt,
                 tracks = playlist.tracks.map { track ->
                     CloudTrackPreview(track.entryId,
-                        track.identity.metadata.title ?:
-                            track.identity.filenameHint ?: "Brano senza titolo")
+                        track.identity.metadata.title ?: track.identity.filenameHint)
                 },
             )
     }
@@ -37,7 +36,8 @@ internal data class CloudVersionPreview(
 internal data class CloudConflict(
     val playlistId: String,
     val title: String,
-    val reason: String,
+    /** Null: local and cloud versions differ, with no more specific reason. */
+    val reason: CloudConflictReason?,
     val remoteHeads: List<CloudRevision>,
     val hasLocal: Boolean,
     val locallyDeleted: Boolean = false,
@@ -71,30 +71,36 @@ internal class CloudSyncCoordinator(context: Context) {
 
     fun disconnect() = journalStore.disconnect()
 
+    /**
+     * [localCopySuffix] and [deletedPlaylistName] are translated by the caller: they
+     * become part of local playlist data, created in the app language.
+     */
     fun sync(
         accessToken: String,
-        resolutions: Map<String, CloudResolution> = emptyMap(),
+        resolutions: Map<String, CloudResolution>,
+        localCopySuffix: String,
+        deletedPlaylistName: String,
     ): CloudSyncOutcome {
         val api = DriveAppDataGateway(accessToken)
         val state = local.loadState()
         val initial = state.playlists
         val localById = initial.associateBy { it.playlistId }
-        require(localById.size == initial.size) { "ID playlist locali duplicati" }
+        requireUserFacing(localById.size == initial.size, R.string.error_duplicate_local_playlist_ids)
         val deletedById = state.deleted.associateBy { it.playlistId }
         var journal = journalStore.load()
         var files = api.listFiles()
 
         val bindingFiles = files.filter { it.name == CloudSnapshotCodec.BINDING_NAME }
         if (bindingFiles.size > 1)
-            throw IOException("Più identità cloud: sincronizzazione bloccata")
+            throw UserFacingIOException(R.string.error_cloud_multiple_identities)
         val remoteBinding = if (bindingFiles.size == 1)
             CloudSnapshotCodec.decodeBinding(api.download(bindingFiles.single().id))
         else null
         if (journal.binding != null && remoteBinding != journal.binding)
-            throw IOException("Account Google Drive diverso o dati cloud mancanti. Scollega prima l'account.")
+            throw UserFacingIOException(R.string.error_cloud_account_changed)
         if (remoteBinding == null) {
             if (files.isNotEmpty())
-                throw IOException("Dati cloud senza identità: sincronizzazione bloccata")
+                throw UserFacingIOException(R.string.error_cloud_data_without_identity)
             val id = UUID.randomUUID().toString()
             api.upload(CloudSnapshotCodec.BINDING_NAME, "Open Music sync binding",
                 CloudSnapshotCodec.binding(id))
@@ -102,7 +108,7 @@ internal class CloudSyncCoordinator(context: Context) {
             val identity = files.filter { it.name == CloudSnapshotCodec.BINDING_NAME }
             if (identity.size != 1 ||
                 CloudSnapshotCodec.decodeBinding(api.download(identity.single().id)) != id)
-                throw IOException("Impossibile confermare identità cloud")
+                throw UserFacingIOException(R.string.error_cloud_identity_unconfirmed)
             journal = CloudJournal(id, journal.checkpoints)
         } else {
             journal = CloudJournal(remoteBinding, journal.checkpoints)
@@ -111,7 +117,7 @@ internal class CloudSyncCoordinator(context: Context) {
 
         val remote = files.filter { it.name != CloudSnapshotCodec.BINDING_NAME }.map { file ->
             val rev = try { CloudSnapshotCodec.parse(file) }
-            catch (failure: Exception) { throw IOException("Documento cloud non valido", failure) }
+            catch (failure: Exception) { throw UserFacingIOException(R.string.error_cloud_document_invalid, cause = failure) }
             Remote(file.id, rev)
         }
         val grouped = remote.groupBy { it.revision.playlistId }
@@ -130,7 +136,7 @@ internal class CloudSyncCoordinator(context: Context) {
                 locallyDeleted = deletion != null,
             )
             if (decision.action != CloudSyncAction.CONFLICT) {
-                require(resolutions[id] == null) { "La revisione cloud è cambiata: riprova" }
+                requireUserFacing(resolutions[id] == null, R.string.error_cloud_revision_changed)
                 works.add(Work(id, decision.action, own, deletion, decision.heads,
                     decision.head?.let { head -> history.firstOrNull {
                         it.revision.revisionId == head.revisionId
@@ -152,37 +158,29 @@ internal class CloudSyncCoordinator(context: Context) {
                 conflicts.add(CloudConflict(
                     id, own?.name ?: deletion?.name ?: previews.values.firstOrNull()?.name
                         ?: "Playlist $id",
-                    decision.reason.ifEmpty { "Versioni locali e cloud differenti" },
+                    decision.reason,
                     decision.heads, own != null, deletion != null,
                     own?.let(CloudVersionPreview::from),
                     previews,
                 ))
                 continue
             }
-            require(resolution.observedHeads == decision.heads.map { it.revisionId }.toSet()) {
-                "Nuove modifiche nel cloud: rileggi il conflitto"
-            }
-            require(decision.heads.isNotEmpty()) {
-                "Cronologia cloud incompleta: richiede verifica manuale"
-            }
+            requireUserFacing(resolution.observedHeads == decision.heads.map { it.revisionId }.toSet(), R.string.error_cloud_new_changes)
+            requireUserFacing(decision.heads.isNotEmpty(), R.string.error_cloud_history_incomplete)
             val chosen = when (resolution.choice) {
                 CloudConflictChoice.KEEP_LOCAL -> {
-                    require(own != null) { "Versione locale non disponibile" }
+                    requireUserFacing(own != null, R.string.error_local_version_unavailable)
                     null
                 }
                 CloudConflictChoice.KEEP_DELETED -> {
-                    require(deletion != null) { "Eliminazione locale non disponibile" }
+                    requireUserFacing(deletion != null, R.string.error_local_deletion_unavailable)
                     null
                 }
                 CloudConflictChoice.USE_REMOTE, CloudConflictChoice.DUPLICATE_LOCAL -> {
-                    require(resolution.choice != CloudConflictChoice.DUPLICATE_LOCAL || own != null) {
-                        "Versione locale da duplicare non disponibile"
-                    }
+                    requireUserFacing(resolution.choice != CloudConflictChoice.DUPLICATE_LOCAL || own != null, R.string.error_local_version_to_copy_unavailable)
                     val selected = resolution.remoteRevisionId
-                    require(!selected.isNullOrBlank() &&
-                        decision.heads.any { it.revisionId == selected }) {
-                        "Seleziona una versione cloud"
-                    }
+                    requireUserFacing(!selected.isNullOrBlank() &&
+                        decision.heads.any { it.revisionId == selected }, R.string.error_select_cloud_version)
                     history.single { it.revision.revisionId == selected }
                 }
             }
@@ -190,9 +188,7 @@ internal class CloudSyncCoordinator(context: Context) {
                 decision.heads, chosen, resolution))
         }
         if (conflicts.isNotEmpty()) return CloudSyncOutcome(initial, conflicts)
-        require(resolutions.keys.all { key -> works.any { it.playlistId == key } }) {
-            "Risoluzione non più applicabile"
-        }
+        requireUserFacing(resolutions.keys.all { key -> works.any { it.playlistId == key } }, R.string.error_resolution_outdated)
 
         // Pre-validate every incoming snapshot before any write.
         val incoming = mutableMapOf<String, PortablePlaylist>()
@@ -201,7 +197,7 @@ internal class CloudSyncCoordinator(context: Context) {
                 task.resolution?.choice == CloudConflictChoice.USE_REMOTE ||
                 task.resolution?.choice == CloudConflictChoice.DUPLICATE_LOCAL
             if (useCloud) {
-                val chosen = task.chosenRemote ?: throw IOException("Versione cloud assente")
+                val chosen = task.chosenRemote ?: throw UserFacingIOException(R.string.error_cloud_version_missing)
                 if (!chosen.revision.deleted) incoming[task.playlistId] =
                     CloudSnapshotCodec.decode(api.download(chosen.fileId), chosen.revision)
             }
@@ -224,11 +220,11 @@ internal class CloudSyncCoordinator(context: Context) {
             if (task.action == CloudSyncAction.UPLOAD || keepLocal || keepDeleted ||
                 mergeRemote) {
                 val playlist = if (task.action == CloudSyncAction.UPLOAD || keepLocal)
-                    task.localPlaylist ?: throw IOException("Playlist locale assente")
+                    task.localPlaylist ?: throw UserFacingIOException(R.string.error_local_playlist_missing)
                 else if (keepDeleted) null else incoming[task.playlistId]
                 val digest = playlist?.let(CloudPlaylistDigest::of)
                     ?: task.heads.firstOrNull()?.playlistDigest
-                    ?: throw IOException("Revisione da eliminare assente")
+                    ?: throw UserFacingIOException(R.string.error_revision_to_delete_missing)
                 val revision = CloudRevision(
                     task.playlistId, UUID.randomUUID().toString(),
                     task.heads.map { it.revisionId }, digest, deleted = keepDeleted ||
@@ -237,7 +233,7 @@ internal class CloudSyncCoordinator(context: Context) {
                 val body = if (revision.deleted)
                     CloudSnapshotCodec.encodeDeleted(revision)
                 else CloudSnapshotCodec.encode(
-                    revision, playlist ?: throw IOException("Playlist assente"))
+                    revision, playlist ?: throw UserFacingIOException(R.string.error_playlist_missing))
                 api.upload(CloudSnapshotCodec.name(revision.revisionId),
                     CloudSnapshotCodec.metadata(revision).toString(), body)
                 uploaded++
@@ -262,9 +258,9 @@ internal class CloudSyncCoordinator(context: Context) {
                 task.resolution?.choice == CloudConflictChoice.DUPLICATE_LOCAL)
             if (task.playlistId in incoming || chosenDelete) {
                 if (task.resolution?.choice == CloudConflictChoice.DUPLICATE_LOCAL) {
-                    val original = task.localPlaylist ?: throw IOException("Copia locale assente")
+                    val original = task.localPlaylist ?: throw UserFacingIOException(R.string.error_local_copy_missing)
                     merged.add(original.copy(playlistId = UUID.randomUUID().toString(),
-                        name = (original.name.take(135) + " (copia locale)").take(160),
+                        name = (original.name.take(135) + localCopySuffix).take(160),
                         updatedAt = Instant.now().toString()))
                 }
                 merged.removeAll { it.playlistId == task.playlistId }
@@ -280,20 +276,20 @@ internal class CloudSyncCoordinator(context: Context) {
                 downloaded++
                 saveLocal = true
                 if (!checkpoints.containsKey(task.playlistId) || task.heads.size <= 1) {
-                    val chosen = head ?: error("Versione cloud assente")
+                    val chosen = head ?: userFacingError(R.string.error_cloud_version_missing)
                     checkpoints[task.playlistId] =
                         CloudCheckpoint(chosen.revisionId, chosen.playlistDigest, chosen.deleted)
                 }
             } else if (task.action == CloudSyncAction.ADOPT) {
-                val chosen = head ?: error("Revisione cloud assente")
+                val chosen = head ?: userFacingError(R.string.error_cloud_revision_missing)
                 checkpoints[task.playlistId] =
                     CloudCheckpoint(chosen.revisionId, chosen.playlistDigest, chosen.deleted)
                 adopted++
             } else if (task.action == CloudSyncAction.ADOPT_TOMBSTONE) {
-                val chosen = head ?: error("Tombstone cloud assente")
+                val chosen = head ?: userFacingError(R.string.error_cloud_tombstone_missing)
                 if (task.playlistId !in deletions) {
                     deletions[task.playlistId] = DeletedPlaylist(
-                        task.playlistId, "Playlist eliminata", Instant.now().toString())
+                        task.playlistId, deletedPlaylistName, Instant.now().toString())
                     saveLocal = true
                 }
                 checkpoints[task.playlistId] =

@@ -44,6 +44,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -186,7 +187,7 @@ private fun OpenMusicApp() {
             deletedIds = storage.loadState().deleted.map { it.playlistId }.toSet()
             true
         } catch (failure: Exception) {
-            notifyUser("Impossibile salvare: " + (failure.localizedMessage ?: "errore"))
+            notifyUser(context.getString(R.string.playlist_save_failed, context.userMessage(failure)))
             false
         }
     }
@@ -203,7 +204,7 @@ private fun OpenMusicApp() {
 
     suspend fun reconcile(
         found: List<AudioFile>,
-        reason: String = "scansione",
+        reason: String = "scan",
         indexingMs: Long = 0L,
     ) {
         verifying = true
@@ -255,8 +256,8 @@ private fun OpenMusicApp() {
                 val matchingStarted = android.os.SystemClock.elapsedRealtime()
                 refreshMatches(playlists, localCopies)
                 matchingWallMs += android.os.SystemClock.elapsedRealtime() - matchingStarted
-                busy = "Verifica SHA-256 · " + checked + "/" + ordered.size +
-                    " · cache " + reused
+                busy = context.getString(R.string.sha_verify_progress,
+                    checked, ordered.size, reused)
 
                 // VERIFIED EXACT needs only one identical byte-for-byte copy.
                 // If every entry in every playlist has one, no unexamined file can
@@ -276,25 +277,26 @@ private fun OpenMusicApp() {
             verificationComplete = exactCoverage || (scannedAll && unreadable == 0)
             val elapsed = android.os.SystemClock.elapsedRealtime() - started
             latestAnalysis = reason + ": " + (elapsed + indexingMs) +
-                " ms · " + recomputed + " hash ricalcolati · " + reused +
-                " dalla cache / " + checked + " verificati su " + found.size +
-                if (exactCoverage && !scannedAll) " · playlist già tutte EXACT" else ""
-            latestAnalysis += "\nLibreria " + indexingMs + " ms · SHA " +
+                " ms · " + recomputed + " hashes recomputed · " + reused +
+                " from cache / " + checked + " checked of " + found.size +
+                if (exactCoverage && !scannedAll) " · all playlists already EXACT" else ""
+            latestAnalysis += "\nLibrary " + indexingMs + " ms · SHA " +
                 digestWallMs + " ms · matching " + matchingWallMs + " ms"
             val current = playlists.firstOrNull { it.playlistId == selectedId }
             val matched = current?.let { resolvedMatches[it.playlistId].orEmpty() }
                 ?.count { it.status == MatchStatus.EXACT } ?: 0
             if (current != null) {
-                notifyUser("SHA verificati " + matched + "/" + current.tracks.size +
-                    " · audio non leggibili: " + unreadable)
+                notifyUser(context.getString(R.string.sha_verify_summary,
+                    matched, current.tracks.size, unreadable))
             } else if (unreadable > 0) {
-                notifyUser("Analisi completata con " + unreadable + " audio non leggibili")
+                notifyUser(context.resources.getQuantityString(
+                    R.plurals.analysis_unreadable, unreadable, unreadable))
             }
         } finally {
             // Persist a partial safe cache even on explicit cancellation.
             try { withContext(NonCancellable) { hashCache.flush() } }
             catch (_: Exception) {
-                notifyUser("Cache SHA non salvata: la prossima analisi potrebbe rallentare")
+                notifyUser(context.getString(R.string.sha_cache_not_saved))
             }
             verifying = false
         }
@@ -328,8 +330,8 @@ private fun OpenMusicApp() {
                 } else {
                     verificationComplete = true
                     hashCache.flush()
-                    latestAnalysis = "Libreria: " + indexingMs + " ms · " +
-                        found.size + " audio (nessuna playlist da verificare)"
+                    latestAnalysis = "Library: " + indexingMs + " ms · " +
+                        found.size + " audio (no playlist to verify)"
                     notifyUser(context.resources.getQuantityString(
                         R.plurals.scan_indexed, found.size, found.size))
                 }
@@ -338,8 +340,7 @@ private fun OpenMusicApp() {
                 // Cancellation leaves entries unverified, never falsely missing.
                 throw cancel
             } catch (failure: Exception) {
-                notifyUser(context.getString(R.string.scan_failed,
-                    failure.localizedMessage ?: context.getString(R.string.error_generic)))
+                notifyUser(context.getString(R.string.scan_failed, context.userMessage(failure)))
             } finally {
                 busy = ""
             }
@@ -350,12 +351,14 @@ private fun OpenMusicApp() {
     fun runCloudSync(grant: String) {
         if (busy.isNotEmpty() || !localLoaded) return
         cloudSyncError = null
-        busy = "Sincronizzazione Google Drive"
+        busy = context.getString(R.string.drive_syncing)
         scope.launch {
             try {
                 playlistWriteMutex.withLock {
                     val result = withContext(Dispatchers.IO) {
-                        cloudCoordinator.sync(grant, cloudChoices)
+                        cloudCoordinator.sync(grant, cloudChoices,
+                            context.getString(R.string.cloud_local_copy_suffix),
+                            context.getString(R.string.cloud_deleted_playlist_name))
                     }
                     cloudState = withContext(Dispatchers.IO) { cloudJournal.load() }
                     deletedIds = withContext(Dispatchers.IO) {
@@ -363,7 +366,7 @@ private fun OpenMusicApp() {
                     }
                     if (result.conflicts.isNotEmpty()) {
                         cloudConflicts = result.conflicts
-                        notifyUser("Conflitto Drive: scegli quale versione conservare")
+                        notifyUser(context.getString(R.string.drive_conflict_choose))
                     } else {
                         playlists = result.playlists
                         if (selectedId == null || result.playlists.none { it.playlistId == selectedId })
@@ -371,20 +374,19 @@ private fun OpenMusicApp() {
                         cloudChoices = emptyMap()
                         cloudConflicts = emptyList()
                         if (result.downloaded > 0 && audioFiles.isNotEmpty()) {
-                            reconcile(audioFiles, "sincronizzazione cloud")
+                            reconcile(audioFiles, "cloud sync")
                         } else {
                             refreshMatches(playlists, localCopies)
                         }
                         val pending = CloudLocalSyncInspector.inspect(
                             result.playlists, cloudState.checkpoints)
                         notifyUser(when {
-                            pending.pendingCount > 0 ->
-                                "Drive aggiornato · altre playlist da sincronizzare: " +
-                                    pending.pendingCount
+                            pending.pendingCount > 0 -> context.getString(
+                                R.string.drive_updated_pending, pending.pendingCount)
                             result.uploaded == 0 && result.downloaded == 0 ->
-                                "Drive · nessuna modifica"
-                            else -> "Drive · " + result.uploaded + " revisioni inviate, " +
-                                result.downloaded + " ricevute, " + result.deleted + " eliminate"
+                                context.getString(R.string.drive_no_changes)
+                            else -> context.getString(R.string.drive_sync_result,
+                                result.uploaded, result.downloaded, result.deleted)
                         })
                     }
                 }
@@ -393,8 +395,9 @@ private fun OpenMusicApp() {
             } catch (failure: Exception) {
                 cloudChoices = emptyMap()
                 cloudConflicts = emptyList()
-                cloudSyncError = "Sincronizzazione non riuscita · riprova"
-                notifyUser("Drive: " + (failure.localizedMessage ?: "sincronizzazione non riuscita"))
+                cloudSyncError = context.getString(R.string.drive_sync_failed_retry)
+                notifyUser(context.getString(R.string.drive_error,
+                    context.userMessage(failure, R.string.drive_sync_failed)))
             } finally {
                 // A partial upload can have advanced the durable journal.
                 // Always refresh its status without assuming sync succeeded.
@@ -409,7 +412,7 @@ private fun OpenMusicApp() {
     val requestDriveAccess = rememberDriveAccess(
         onAuthorized = { token -> runCloudSync(token) },
         onError = { error ->
-            cloudSyncError = "Drive non disponibile · riprova"
+            cloudSyncError = context.getString(R.string.drive_unavailable_retry)
             notifyUser(error)
         },
     )
@@ -423,10 +426,10 @@ private fun OpenMusicApp() {
                     cloudSyncError = null
                     cloudChoices = emptyMap()
                     cloudConflicts = emptyList()
-                    notifyUser("Account Google Drive scollegato · playlist locali intatte")
+                    notifyUser(context.getString(R.string.drive_disconnected))
                 } catch (failure: Exception) {
-                    notifyUser("Scollegamento locale non riuscito: " +
-                        (failure.localizedMessage ?: "errore"))
+                    notifyUser(context.getString(R.string.drive_local_disconnect_failed,
+                        context.userMessage(failure)))
                 }
             }
         },
@@ -510,14 +513,14 @@ private fun OpenMusicApp() {
 
     fun addToPlaylist(file: AudioFile, listId: String) {
         if (busy.isNotEmpty()) return
-        busy = "Verifica SHA-256 del brano"
+        busy = context.getString(R.string.sha_verify_track)
         scope.launch {
             playlistWriteMutex.withLock {
                 try {
                     val hash = hashCache.sha256(file)
                     hashCache.flush()
                     val list = playlists.firstOrNull { it.playlistId == listId }
-                        ?: throw IllegalStateException("Playlist non trovata")
+                        ?: userFacingError(R.string.error_playlist_not_found)
                     val identity = file.asCopy(hash).identity
                     localCopies = VerifiedCopies.upsert(localCopies, file.asCopy(hash))
                     // The final read/modify/write is serialized, even on repeated taps.
@@ -528,19 +531,20 @@ private fun OpenMusicApp() {
                     )
                     if (next == null) {
                         selectedId = listId
-                        notifyUser("Già presente in " + list.name)
+                        notifyUser(context.getString(R.string.playlist_already_contains, list.name))
                     } else if (persist(playlists.map {
                             if (it.playlistId == listId) next else it
                         })) {
                         refreshMatches(playlists, localCopies)
                         selectedId = listId
-                        notifyUser("Aggiunto a " + list.name +
-                            if (cloudLinked) " · sincronizza Drive" else "")
+                        notifyUser(context.getString(
+                            if (cloudLinked) R.string.playlist_track_added_sync
+                            else R.string.playlist_track_added, list.name))
                     }
                 } catch (cancel: CancellationException) {
                     throw cancel
                 } catch (failure: Exception) {
-                    notifyUser("Impossibile aggiungere: " + (failure.localizedMessage ?: "errore"))
+                    notifyUser(context.getString(R.string.playlist_add_failed, context.userMessage(failure)))
                 } finally {
                     busy = ""
                 }
@@ -583,11 +587,11 @@ private fun OpenMusicApp() {
         // MediaStore order determines append order, regardless of search/filter order.
         val songs = audioFiles.filter { it.uri in pending.addedUris }
         if (songs.size != pending.addedUris.size) {
-            notifyUser("Il catalogo audio è cambiato: riapri l'editor")
+            notifyUser(context.getString(R.string.playlist_catalog_changed))
             return
         }
         pickerSaving = true
-        busy = "Verifica e salvataggio della playlist"
+        busy = context.getString(R.string.playlist_saving)
         scope.launch {
             try {
                 // Hash all additions before entering the atomic write. Failure here
@@ -596,9 +600,9 @@ private fun OpenMusicApp() {
                 hashCache.flush()
                 playlistWriteMutex.withLock {
                     val current = playlists.firstOrNull { it.playlistId == listId }
-                        ?: throw IllegalStateException("Playlist non trovata")
+                        ?: userFacingError(R.string.error_playlist_not_found)
                     if (current.updatedAt != savedVersion) {
-                        throw IllegalStateException("Playlist modificata durante l'editing: riapri")
+                        userFacingError(R.string.error_playlist_changed_while_editing)
                     }
                     val entries = verified.map { (file, hash) ->
                         PlaylistEntry(UUID.randomUUID().toString(), file.asCopy(hash).identity)
@@ -625,19 +629,18 @@ private fun OpenMusicApp() {
                         pickerBaseline = emptyMap()
                         pickerBaseUpdatedAt = null
                         pickerQuery = ""
-                        notifyUser(
-                            "+" + result.added + " / -" + result.removed +
-                                " brani · " + current.name +
-                                if (cloudLinked && result.playlist != current)
-                                    " · sincronizza Drive" else ""
-                        )
+                        notifyUser(context.getString(
+                            if (cloudLinked && result.playlist != current)
+                                R.string.playlist_edit_saved_sync
+                            else R.string.playlist_edit_saved,
+                            result.added, result.removed, current.name))
                     }
                 }
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (failure: Exception) {
-                notifyUser("Modifiche non salvate: " +
-                    (failure.localizedMessage ?: "errore"))
+                notifyUser(context.getString(R.string.playlist_changes_not_saved,
+                    context.userMessage(failure)))
             } finally {
                 pickerSaving = false
                 busy = ""
@@ -650,7 +653,7 @@ private fun OpenMusicApp() {
         if (busy.isNotEmpty()) return
         when (PlaylistRouting.decide(playlists)) {
             PlaylistDestination.CreateFirst ->
-                notifyUser("Crea prima una playlist nella scheda Playlist")
+                notifyUser(context.getString(R.string.playlist_create_first))
             // Even a single destination now shows the preventive verified membership.
             else -> pendingAdd = file
         }
@@ -673,7 +676,7 @@ private fun OpenMusicApp() {
                     true
                 } catch (failure: Exception) {
                     notifyUser(context.getString(R.string.classification_not_saved,
-                        failure.localizedMessage ?: context.getString(R.string.error_generic)))
+                        context.userMessage(failure)))
                     false
                 }
             }
@@ -701,7 +704,7 @@ private fun OpenMusicApp() {
                         notifyUser(context.getString(R.string.classification_restored, file.title))
                     } catch (failure: Exception) {
                         notifyUser(context.getString(R.string.undo_not_saved,
-                            failure.localizedMessage ?: context.getString(R.string.error_generic)))
+                            context.userMessage(failure)))
                     }
                 }
             }
@@ -710,50 +713,50 @@ private fun OpenMusicApp() {
 
     fun relink() {
         if (busy.isNotEmpty()) return
-        if (selected == null) { notifyUser("Seleziona una playlist"); return }
+        if (selected == null) { notifyUser(context.getString(R.string.playlist_select)); return }
         // Manual retry re-scans all audio, but only changed/uncached bytes are rehashed.
         requestScan()
     }
 
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        busy = "Importazione della playlist"
+        busy = context.getString(R.string.playlist_importing)
         analysisJob = scope.launch {
             var needsScan = false
             try {
                 val imported = withContext(Dispatchers.IO) {
                     val stream = context.contentResolver.openInputStream(uri)
-                        ?: throw IllegalStateException("Documento non leggibile")
+                        ?: userFacingError(R.string.error_document_unreadable)
                     val bytes = stream.use { input ->
                         val output = ByteArrayOutputStream()
                         val buffer = ByteArray(16 * 1024)
                         var count: Int
                         while (input.read(buffer).also { count = it } != -1) {
                             output.write(buffer, 0, count)
-                            require(output.size() <= 2_000_000) { "File troppo grande" }
+                            requireUserFacing(output.size() <= 2_000_000, R.string.error_file_too_large)
                         }
                         output.toByteArray()
                     }
                     PortableJson.decode(bytes.toString(Charsets.UTF_8))
                 }
                 if (playlists.any { it.playlistId == imported.playlistId }) {
-                    notifyUser("Playlist con lo stesso ID già presente: nessuna sovrascrittura")
+                    notifyUser(context.getString(R.string.playlist_import_duplicate_id))
                 } else if (persist(playlists + imported)) {
                     selectedId = imported.playlistId
                     tab = 1
                     if (didScan) {
                         // Automatic local reconciliation, no second user action needed.
-                        reconcile(audioFiles, "importazione")
-                        notifyUser("Importata " + imported.name + " · riconciliazione eseguita")
+                        reconcile(audioFiles, "import")
+                        notifyUser(context.getString(R.string.playlist_imported_reconciled, imported.name))
                     } else {
                         needsScan = true
-                        notifyUser("Importata " + imported.name + " · scansione automatica")
+                        notifyUser(context.getString(R.string.playlist_imported_scanning, imported.name))
                     }
                 }
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (failure: Exception) {
-                notifyUser("Importazione non riuscita: " + (failure.localizedMessage ?: "errore"))
+                notifyUser(context.getString(R.string.playlist_import_failed, context.userMessage(failure)))
             } finally {
                 busy = ""
                 if (needsScan) requestScan()
@@ -768,16 +771,16 @@ private fun OpenMusicApp() {
         exportPending = null
         if (uri == null || chosen == null) return@rememberLauncherForActivityResult
         scope.launch {
-            busy = "Esportazione della playlist"
+            busy = context.getString(R.string.playlist_exporting)
             try {
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri, "w")?.use {
                         it.write(PortableJson.encode(chosen).toByteArray(Charsets.UTF_8))
-                    } ?: throw IllegalStateException("Non è possibile scrivere il documento")
+                    } ?: userFacingError(R.string.error_document_not_writable)
                 }
-                notifyUser("Playlist esportata")
+                notifyUser(context.getString(R.string.playlist_exported))
             } catch (failure: Exception) {
-                notifyUser("Esportazione non riuscita: " + (failure.localizedMessage ?: "errore"))
+                notifyUser(context.getString(R.string.playlist_export_failed, context.userMessage(failure)))
             } finally {
                 busy = ""
             }
@@ -786,7 +789,7 @@ private fun OpenMusicApp() {
 
     fun createPlaylist() {
         val name = proposedName.trim()
-        if (name.isBlank() || name.length > 160) { notifyUser("Nome playlist non valido"); return }
+        if (name.isBlank() || name.length > 160) { notifyUser(context.getString(R.string.playlist_name_invalid)); return }
         val now = Instant.now().toString()
         val list = PortablePlaylist(UUID.randomUUID().toString(), name, now, now, emptyList())
         if (persist(playlists + list)) selectedId = list.playlistId
@@ -808,12 +811,12 @@ private fun OpenMusicApp() {
                     playlists = remaining
                     if (selectedId == id) selectedId = remaining.firstOrNull()?.playlistId
                     refreshMatches(remaining, localCopies)
-                    notifyUser("Eliminata «" + victim.name + "» · file audio intatti" +
-                        if (cloudLinked) " · alla prossima sincronizzazione decidi su Drive"
-                        else "")
+                    notifyUser(context.getString(
+                        if (cloudLinked) R.string.playlist_deleted_sync
+                        else R.string.playlist_deleted, victim.name))
                 } catch (failure: Exception) {
-                    notifyUser("Eliminazione non riuscita: " +
-                        (failure.localizedMessage ?: "errore"))
+                    notifyUser(context.getString(R.string.playlist_delete_failed,
+                        context.userMessage(failure)))
                 }
             }
         }
@@ -825,7 +828,7 @@ private fun OpenMusicApp() {
             playlistWriteMutex.withLock {
                 try {
                     val current = playlists.firstOrNull { it.playlistId == id }
-                        ?: throw IllegalStateException("Playlist non trovata")
+                        ?: userFacingError(R.string.error_playlist_not_found)
                     val renamed = PlaylistNameEditor.rename(
                         current, playlists, proposed, Instant.now().toString(),
                     )
@@ -834,13 +837,15 @@ private fun OpenMusicApp() {
                         })) {
                         renameDialogId = null
                         proposedRename = ""
-                        notifyUser(if (renamed == current) "Nome invariato"
-                            else "Playlist rinominata" +
-                                if (cloudLinked) " · sincronizza Drive" else "")
+                        notifyUser(context.getString(when {
+                            renamed == current -> R.string.playlist_name_unchanged
+                            cloudLinked -> R.string.playlist_renamed_sync
+                            else -> R.string.playlist_renamed
+                        }))
                     }
                 } catch (failure: Exception) {
-                    notifyUser("Rinomina non riuscita: " +
-                        (failure.localizedMessage ?: "errore"))
+                    notifyUser(context.getString(R.string.playlist_rename_failed,
+                        context.userMessage(failure)))
                 }
             }
         }
@@ -856,7 +861,7 @@ private fun OpenMusicApp() {
             selectedId = PlaylistSelection.resolveId(playlists, selectedId)
             localLoaded = true
         } catch (failure: Exception) {
-            notifyUser("Archivio locale non leggibile: " + (failure.localizedMessage ?: "errore"))
+            notifyUser(context.getString(R.string.local_storage_unreadable, context.userMessage(failure)))
         }
         if (MediaLibrary.hasPermission(context)) scan()
     }
@@ -874,7 +879,7 @@ private fun OpenMusicApp() {
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (failure: Exception) {
-                pendingHashError = failure.localizedMessage ?: "File non leggibile"
+                pendingHashError = context.userMessage(failure, R.string.file_unreadable)
             }
         }
     }
@@ -902,8 +907,7 @@ private fun OpenMusicApp() {
                 } catch (failure: Exception) {
                     scope.launch {
                         snackbar.showSnackbar(context.getString(R.string.player_unavailable,
-                            failure.localizedMessage
-                                ?: context.getString(R.string.player_connection_error)))
+                            context.userMessage(failure, R.string.player_connection_error)))
                     }
                 }
             }
@@ -999,20 +1003,20 @@ private fun OpenMusicApp() {
         val target = playlists.firstOrNull { it.playlistId == id }
         AlertDialog(
             onDismissRequest = { deleteConfirmId = null },
-            title = { Text("Eliminare «" + (target?.name ?: "playlist") + "»?") },
+            title = { Text(stringResource(R.string.playlist_delete_title,
+                target?.name ?: stringResource(R.string.playlist_generic))) },
             text = {
-                Text("La playlist verrà eliminata dal telefono, non i file musicali. " +
-                    if (cloudLinked) "La copia Drive resterà finché non decidi cosa mantenerne alla sincronizzazione."
-                    else "L'operazione non elimina alcun brano dal dispositivo.")
+                Text(stringResource(if (cloudLinked) R.string.playlist_delete_message_cloud
+                    else R.string.playlist_delete_message))
             },
             confirmButton = {
                 TextButton(
                     onClick = { deleteConfirmId = null; deletePlaylist(id) },
                     enabled = target != null && busy.isEmpty(),
-                ) { Text("Elimina playlist", color = MaterialTheme.colorScheme.error) }
+                ) { Text(stringResource(R.string.playlist_delete_confirm), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { deleteConfirmId = null }) { Text("Annulla") }
+                TextButton(onClick = { deleteConfirmId = null }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -1023,13 +1027,13 @@ private fun OpenMusicApp() {
             val validationError = runCatching {
                 PlaylistNameEditor.rename(target, playlists,
                     proposedRename, target.updatedAt)
-            }.exceptionOrNull()?.localizedMessage
+            }.exceptionOrNull()?.let { context.userMessage(it) }
             AlertDialog(
                 onDismissRequest = { renameDialogId = null; proposedRename = "" },
-                title = { Text("Rinomina playlist") },
+                title = { Text(stringResource(R.string.playlist_rename_title)) },
                 text = {
                     Column {
-                        Text("Nome attuale: " + target.name,
+                        Text(stringResource(R.string.playlist_current_name, target.name),
                             color = MusicPalette.muted,
                             style = MaterialTheme.typography.bodyMedium,
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -1037,7 +1041,7 @@ private fun OpenMusicApp() {
                         OutlinedTextField(
                             value = proposedRename,
                             onValueChange = { proposedRename = it },
-                            label = { Text("Nuovo nome") },
+                            label = { Text(stringResource(R.string.playlist_new_name)) },
                             singleLine = true,
                             isError = validationError != null,
                             supportingText = {
@@ -1052,13 +1056,13 @@ private fun OpenMusicApp() {
                     TextButton(
                         onClick = { renamePlaylist(id, proposedRename) },
                         enabled = validationError == null && busy.isEmpty(),
-                    ) { Text("Salva") }
+                    ) { Text(stringResource(R.string.save)) }
                 },
                 dismissButton = {
                     TextButton(onClick = {
                         renameDialogId = null
                         proposedRename = ""
-                    }) { Text("Annulla") }
+                    }) { Text(stringResource(R.string.cancel)) }
                 },
             )
         }
@@ -1067,23 +1071,23 @@ private fun OpenMusicApp() {
     if (createDialog) {
         AlertDialog(
             onDismissRequest = { createDialog = false },
-            title = { Text("Nuova playlist") },
+            title = { Text(stringResource(R.string.playlist_new_title)) },
             text = {
                 OutlinedTextField(
                     value = proposedName,
                     onValueChange = { proposedName = it },
-                    label = { Text("Nome playlist") },
-                    placeholder = { Text("Es. Preferiti") },
+                    label = { Text(stringResource(R.string.playlist_name_label)) },
+                    placeholder = { Text(stringResource(R.string.playlist_name_example)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
             confirmButton = {
                 TextButton(onClick = { createPlaylist() }, enabled = proposedName.trim().isNotEmpty()) {
-                    Text("Crea")
+                    Text(stringResource(R.string.create))
                 }
             },
-            dismissButton = { TextButton(onClick = { createDialog = false }) { Text("Annulla") } },
+            dismissButton = { TextButton(onClick = { createDialog = false }) { Text(stringResource(R.string.cancel)) } },
             shape = RoundedCornerShape(26.dp),
         )
     }
@@ -1091,24 +1095,24 @@ private fun OpenMusicApp() {
     pendingAdd?.let { file ->
         AlertDialog(
             onDismissRequest = { pendingAdd = null },
-            title = { Text("Scegli la playlist") },
+            title = { Text(stringResource(R.string.playlist_choose_title)) },
             text = {
                 Column(Modifier.heightIn(max = 370.dp).verticalScroll(rememberScrollState())) {
-                    Text("Aggiungi \"" + file.title + "\" a:",
+                    Text(stringResource(R.string.playlist_add_track_to, file.title),
                         color = Muted, style = MaterialTheme.typography.bodyMedium,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(10.dp))
                     when {
                         pendingHashError != null -> {
-                            Text("Verifica SHA-256 fallita: " + pendingHashError,
+                            Text(stringResource(R.string.sha_verify_failed, pendingHashError.orEmpty()),
                                 color = MusicPalette.warning, style = MaterialTheme.typography.bodySmall)
-                            TextButton(onClick = { pendingHashRetry++ }) { Text("Riprova verifica") }
+                            TextButton(onClick = { pendingHashRetry++ }) { Text(stringResource(R.string.sha_verify_retry)) }
                         }
                         pendingHash == null -> {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                                 Spacer(Modifier.width(8.dp))
-                                Text("Verifica SHA-256 in corso", color = Muted)
+                                Text(stringResource(R.string.sha_verify_running), color = Muted)
                             }
                         }
                     }
@@ -1133,9 +1137,11 @@ private fun OpenMusicApp() {
                                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(
                                         when {
-                                            alreadyPresent -> "Già presente"
-                                            pendingHash == null -> "Verifica in corso"
-                                            else -> list.tracks.size.toString() + " brani · Aggiungi"
+                                            alreadyPresent ->
+                                                stringResource(R.string.playlist_already_present)
+                                            pendingHash == null -> stringResource(R.string.sha_checking)
+                                            else -> pluralStringResource(R.plurals.playlist_choose_add,
+                                                list.tracks.size, list.tracks.size)
                                         },
                                         color = if (alreadyPresent) MusicPalette.primary else Muted,
                                         style = MaterialTheme.typography.bodySmall,
@@ -1143,7 +1149,8 @@ private fun OpenMusicApp() {
                                 }
                                 if (alreadyPresent) {
                                     Icon(androidx.compose.material.icons.Icons.Rounded.CheckCircle,
-                                        contentDescription = "Già presente", tint = MusicPalette.primary)
+                                        contentDescription = stringResource(R.string.playlist_already_present),
+                                        tint = MusicPalette.primary)
                                 }
                             }
                         }
@@ -1151,7 +1158,7 @@ private fun OpenMusicApp() {
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { pendingAdd = null }) { Text("Annulla") } },
+            dismissButton = { TextButton(onClick = { pendingAdd = null }) { Text(stringResource(R.string.cancel)) } },
             shape = RoundedCornerShape(26.dp),
         )
     }
@@ -1163,27 +1170,26 @@ private fun OpenMusicApp() {
             onCancel = {
                 cloudConflicts = emptyList()
                 cloudChoices = emptyMap()
-                cloudSyncError = "Conflitto non risolto · sincronizza per riprovare"
+                cloudSyncError = context.getString(R.string.drive_conflict_unresolved)
             },
         )
     }
     if (showCloudDisconnect) {
         AlertDialog(
             onDismissRequest = { showCloudDisconnect = false },
-            title = { Text("Scollegare Google Drive?") },
+            title = { Text(stringResource(R.string.drive_disconnect_title)) },
             text = {
-                Text("Le playlist sul telefono e le revisioni già sincronizzate su Drive " +
-                    "rimangono intatte. L'autorizzazione verrà revocata.")
+                Text(stringResource(R.string.drive_disconnect_message))
             },
             confirmButton = {
                 TextButton(onClick = {
                     showCloudDisconnect = false
                     revokeDriveAccess()
-                }) { Text("Scollega") }
+                }) { Text(stringResource(R.string.drive_disconnect_confirm)) }
             },
             dismissButton = {
                 TextButton(onClick = { showCloudDisconnect = false }) {
-                    Text("Annulla")
+                    Text(stringResource(R.string.cancel))
                 }
             },
         )
@@ -1343,6 +1349,8 @@ private fun OpenMusicApp() {
     val localSyncStatus = remember(playlists, cloudState) {
         CloudLocalSyncInspector.inspect(playlists, cloudState.checkpoints)
     }
+    // Read before the lazy list: its builder is not composable.
+    val untitledTrack = stringResource(R.string.track_untitled)
     val driveStatus = DriveUiStatusResolver.resolve(
         localLoaded = localLoaded,
         hasConflict = cloudConflicts.isNotEmpty(),
@@ -1597,12 +1605,12 @@ private fun OpenMusicApp() {
                         if (selected == null) {
                             item {
                                 MusicEmptyState(
-                                    title = "La tua prima playlist",
-                                    description = "Crea una playlist o importa un file JSON.",
+                                    title = stringResource(R.string.playlist_first_title),
+                                    description = stringResource(R.string.playlist_first_description),
                                     icon = androidx.compose.material.icons.Icons.Rounded.PlaylistPlay,
-                                    buttonLabel = "Crea playlist",
+                                    buttonLabel = stringResource(R.string.playlist_create),
                                     onAction = { createDialog = true },
-                                    secondaryButtonLabel = "Importa playlist",
+                                    secondaryButtonLabel = stringResource(R.string.playlist_import),
                                     onSecondaryAction = {
                                         importer.launch(arrayOf("application/json", "text/plain"))
                                     },
@@ -1612,7 +1620,7 @@ private fun OpenMusicApp() {
                             val missingTitles = if (verificationComplete) selected.tracks.filter {
                                 byEntryId[it.entryId]?.status == MatchStatus.MISSING
                             }.map {
-                                it.identity.metadata.title ?: it.identity.filenameHint ?: "Brano senza titolo"
+                                it.identity.metadata.title ?: it.identity.filenameHint ?: untitledTrack
                             } else emptyList()
                             // Availability now lives in the active playlist header.
                             // Preserve this secondary panel only for actionable exceptions.
@@ -1632,8 +1640,8 @@ private fun OpenMusicApp() {
                             if (selected.tracks.isEmpty()) {
                                 item {
                                     MusicEmptyState(
-                                        title = "Playlist vuota",
-                                        description = "Tocca per scegliere più brani dalla tua musica.",
+                                        title = stringResource(R.string.playlist_empty_title),
+                                        description = stringResource(R.string.playlist_empty_description),
                                         icon = androidx.compose.material.icons.Icons.Rounded.MusicNote,
                                         onCardClick = if (busy.isEmpty())
                                             ({ openPicker(selected.playlistId) }) else null,
@@ -1644,7 +1652,7 @@ private fun OpenMusicApp() {
                                     val resolution = byEntryId[entry.entryId]
                                     val playable = resolution?.localUri?.let(mediaByUri::get)
                                     val title = entry.identity.metadata.title
-                                        ?: entry.identity.filenameHint ?: "Brano"
+                                        ?: entry.identity.filenameHint ?: stringResource(R.string.track_generic)
                                     MusicPlaylistTrackRow(
                                         title = title, artist = entry.identity.metadata.artist,
                                         durationMs = playable?.durationMs
