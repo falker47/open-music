@@ -28,6 +28,8 @@ jobs:
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Check GitHub Pages site and privacy policy
+        run: python3 scripts/site.py check
       - name: Java 17
         uses: actions/setup-java@v4
         with:
