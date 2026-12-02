@@ -59,3 +59,64 @@ Compare the actual tracks above under the new scored MediaStore + embedded-metad
 - Confirm that the new two-line diagnostic separates **Libreria** indexing time, **SHA** time and **matching** time, alongside the count *verified/total*; do not confuse the count with the total inventory when early completion succeeds. Record counts and times, not private filenames or audio bytes.
 - For (a)/(c), early completion is allowed only when all playlist entries are verified EXACT, retaining order/duplicates. For (d)/(e), all local audio must still be SHA checked before any final MISSING or metadata result. Manual add after early completion must insert a verified local copy and show it as available; it must not spuriously disappear.
 - Repeat cancellation mid-analysis, corrupted/unchanged SHA cache, unavailable audio, full restart, Mini-player/background audio, classification and cloud manual sync smoke. Successful CI does not establish device speed or OAuth correctness.
+
+## F10 #17 — build store (R8): percorso rapido e misure
+
+### Regole R8
+La release usa solo `proguard-android-optimize.txt` e le regole consumer delle librerie
+(Media3, play-services-auth, coroutines, Compose, graphics-path); l'app non ha regole keep proprie
+e non ne servono:
+- codec JSON v1, snapshot cloud e manifest dei backup usano `org.json` del framework con chiavi
+  letterali, che R8 non rinomina;
+- Drive usa `HttpURLConnection` e `org.json`; l'autorizzazione passa da `play-services-auth`, che porta le sue regole;
+- `MainActivity` e `PlaybackService` restano con il loro nome grazie alle regole generate dal manifest;
+  i comandi della sessione sono stringhe;
+- niente reflection, `getIdentifier` o serializzazione per nome di classe nel codice dell'app.
+
+### Round-trip del codec sulla build minificata
+File di prova: [`qa/f10-roundtrip.json`](qa/f10-roundtrip.json) (dati sintetici: 4 voci, con un duplicato,
+una voce senza hash, valori null e caratteri accentati).
+
+Passo manuale, da ripetere quando cambiano dipendenze, AGP o regole R8:
+1. Installa la build da provare (Play, `qaOptimized` o APK release) e una build non minificata (`qa` o debug).
+2. In entrambe: Playlist → Importa → `f10-roundtrip.json`. Atteso: «0 / 4 brani disponibili» (gli SHA sono
+   finti), voci nell'ordine e1, e2, e3, e4, con il duplicato. Se e1 ed e3 hanno lo SHA di un brano presente:
+   «2 / 4».
+3. In entrambe: Opzioni della playlist → Esporta.
+4. Confronta: `tracks` dell'export uguale a quello dell'input, ed export minificato uguale a quello non minificato.
+
+Esito del 02/12/2026 su emulatore (AVD API 36 x86_64), APK release del commit `a571993` firmato in locale
+con una chiave usa e getta (mai distribuito), contro l'APK debug dello stesso commit, con 3 WAV sintetici
+e lo SHA di uno di essi in e1/e3:
+
+| Passo | Release (R8) | Debug |
+| --- | --- | --- |
+| Permesso audio e scan | 3 brani | uguale |
+| Play; pausa e brano successivo da `cmd media_session dispatch` | PLAYING → PAUSED, brano 2 | uguale |
+| Servizio in primo piano | `mediaPlayback` con notifica Media3 | — |
+| Import | 2 / 4 disponibili, ordine e duplicato conservati | uguale |
+| Export | identico byte per byte a quello della debug; `tracks` identico all'input | — |
+| Riavvio dell'app | playlist ritrovata | — |
+| Crash (`logcat -b crash`) | nessuno | nessuno |
+
+### Percorso rapido sulla build installata da Play
+_Da fare con Maurizio: avvio, scan, play, export/import del file di prova._
+Sync e backup di un file richiedono il client OAuth del pacchetto Play (F8 #15): si verificano su
+`qaOptimized`, che ha lo stesso R8 e il client OAuth QA già registrato.
+
+### Misure su ~800 brani
+Procedura con il telefono collegato via adb (`PKG=io.github.falker47.openmusic`):
+- dispositivo: `getprop ro.product.model`, `getprop ro.build.version.release`, `getconf PAGE_SIZE`;
+  build: `dumpsys package $PKG | grep versionCode`;
+- avvio a freddo: `am start -W -S -n $PKG/app.openmusic.MainActivity`, 5 volte, mediana di `TotalTime`;
+- scan: pulsante Aggiorna, valore «Libreria … ms» nella vista Playlist;
+- SHA a cache fredda: prima verifica completa dopo l'installazione, cioè l'import di `f10-roundtrip.json`
+  (gli SHA finti obbligano a leggere tutta la libreria): «SHA … ms» e «N hash ricalcolati · 0 dalla cache»;
+- SHA a cache calda: Aggiorna subito dopo: «0 hash ricalcolati · N dalla cache»;
+- memoria: dopo scan e SHA, con la Libreria aperta, `dumpsys meminfo $PKG` (TOTAL PSS, Java Heap, Native Heap);
+- scroll: `dumpsys gfxinfo $PKG reset`, 20 swipe della Libreria con `input swipe`, poi `dumpsys gfxinfo $PKG`
+  (frame totali, janky, percentili 50/90/99).
+
+Nel repository vanno solo numeri, modello e versione Android: nessun titolo, nome di file o percorso della libreria.
+
+_Risultati: da annotare._
