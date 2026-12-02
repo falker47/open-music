@@ -18,7 +18,7 @@ internal class ManualAudioStorage(context: Context) {
     fun load(): Map<String, ManualAudioOverride> {
         if (!storage.baseFile.exists()) return emptyMap()
         val root = JSONObject(storage.openRead().bufferedReader(Charsets.UTF_8).use { it.readText() })
-        require(root.optInt("version") == 1) { "Archivio classificazioni incompatibile" }
+        requireUserFacing(root.optInt("version") == 1, R.string.error_classification_store_incompatible)
         val items = root.getJSONArray("items")
         val result = mutableMapOf<String, ManualAudioOverride>()
         repeat(items.length()) { i ->

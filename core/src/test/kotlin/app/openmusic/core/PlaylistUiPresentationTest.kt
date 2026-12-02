@@ -4,27 +4,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PlaylistUiPresentationTest {
-    @Test fun completedAvailabilityShowsAvailableOverTotal() {
-        assertEquals("7 / 7 brani disponibili",
-            PlaylistUiPresentation.availability(available = 7, total = 7,
-                analyzing = false, needsVerification = false))
-        assertEquals("3 / 7 brani disponibili",
-            PlaylistUiPresentation.availability(available = 3, total = 7,
-                analyzing = false, needsVerification = false))
-        assertEquals("0 / 0 brani disponibili",
-            PlaylistUiPresentation.availability(available = 0, total = 0,
-                analyzing = false, needsVerification = false))
+    @Test fun completedAvailabilityIsComplete() {
+        assertEquals(PlaylistAvailability.COMPLETE,
+            PlaylistUiPresentation.availability(analyzing = false, needsVerification = false))
     }
 
     @Test fun incompleteAnalysisNeverAppearsAsCompleted() {
-        val working = PlaylistUiPresentation.availability(
-            available = 3, total = 7, analyzing = true, needsVerification = false)
-        val pending = PlaylistUiPresentation.availability(
-            available = 3, total = 7, analyzing = false, needsVerification = true)
-        assertTrue(working.contains("verifica in corso"))
-        assertTrue(pending.contains("da verificare"))
-        assertFalse(working.contains("brani disponibili"))
-        assertFalse(pending.contains("brani disponibili"))
+        assertEquals(PlaylistAvailability.ANALYZING,
+            PlaylistUiPresentation.availability(analyzing = true, needsVerification = false))
+        assertEquals(PlaylistAvailability.ANALYZING,
+            PlaylistUiPresentation.availability(analyzing = true, needsVerification = true))
+        assertEquals(PlaylistAvailability.NEEDS_VERIFICATION,
+            PlaylistUiPresentation.availability(analyzing = false, needsVerification = true))
     }
 
     @Test fun fullscreenTopControlsRespectTheTargetGapAndNarrowWidths() {

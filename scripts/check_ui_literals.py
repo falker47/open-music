@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Fail when visible UI text is written in Kotlin instead of strings.xml.
 
-F4 (#11) migrated Library, Player, queue, audio permission and notification
-text to res/values (English, default) and res/values-it. This check scans the
-migrated files and reports every string literal that reaches the user through
-a UI call (Text, notifyUser, showSnackbar, ...) or a UI parameter
-(contentDescription, title, placeholder, ...).
+Every user-visible text lives in res/values (English, default) and its
+translations (res/values-it, ...). This check scans every Kotlin and Java file
+under app/src/main/java, new files included, and reports:
 
-Text of Playlist, Google Drive and backup screens still lives in some of the
-same files and belongs to F5 (#12). It is listed, occurrence by occurrence, in
-scripts/ui-literals-baseline.txt. The baseline only shrinks: a new literal
-fails, and an entry that no longer exists fails too (remove it). F5 empties the
-baseline and extends MIGRATED_FILES to all of app/src/main/java.
+- each string literal that reaches the user through a UI call (Text,
+  notifyUser, showSnackbar, ...) or a UI parameter (contentDescription, title,
+  progress, ...), unless its line says why it is data: "// not UI text: <why>";
+- each place where an exception's own message (`.localizedMessage`, or
+  `.message` of an error) would be shown: it can be untranslated technical
+  text, a path or a URI. Errors reach the user as string resources, through
+  UserFacingError and Context.userMessage().
 
 Usage:
   python3 scripts/check_ui_literals.py          # self-test, then check
@@ -22,22 +22,17 @@ from __future__ import annotations
 import json
 import re
 import sys
-from collections import Counter
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCES = ROOT / "app/src/main/java/app/openmusic"
-BASELINE = ROOT / "scripts/ui-literals-baseline.txt"
-MIGRATED_FILES = [
-    "EmbeddedLyricsUi.kt",
-    "MainActivity.kt",
-    "MusicUi.kt",
-    "PlaybackService.kt",
-]
+SOURCES = ROOT / "app/src/main/java"
+EXTENSIONS = (".kt", ".java")
 
 # Calls whose string arguments are shown to the user.
 UI_CALLS = {
     "Text", "notifyUser", "showSnackbar", "makeText",
+    "latestMessage", "onMessage", "onError", "failure",
     "setTitle", "setSubtitle", "setArtist", "setDisplayTitle",
     "setContentTitle", "setContentText", "setTicker",
 }
@@ -47,13 +42,22 @@ UI_CALLS = {
 UI_NAMES = {
     "contentDescription", "title", "description", "text", "placeholder",
     "buttonLabel", "secondaryButtonLabel", "actionLabel", "supportingText",
-    "message", "busy",
+    "message", "busy", "progress",
 }
 # Local names such as rowLabel, actionName, missingTitles or cloudSyncError.
 UI_SUFFIX = re.compile(r"[a-z0-9](Label|Title|Titles|Text|Message|Error|Description|Name)$")
 
 # Parentheses after these words only group an expression.
 GROUPING = {"return", "else", "in", "is", "as", "throw", "to", "and", "or"}
+
+# A literal that is data, not UI text (e.g. a synthetic file name stored in a
+# playlist), is marked on its own line: "// not UI text: <reason>".
+DATA_MARKER = re.compile(r"//\s*not UI text:\s*\S")
+
+# An exception's own text shown to the user (see the module docstring).
+RAW_ERROR_TEXT = re.compile(
+    r"\.localizedMessage\b"
+    r"|\b\w*(?:[Ee]rror|[Ff]ailure|[Ee]xception|[Tt]hrowable|[Cc]ause)\??\.message\b")
 
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 CALLEE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)[ \t]*$")
@@ -261,6 +265,9 @@ def self_test() -> None:
         MusicEmptyState(title = "Nessun risultato", onAction = { search = "" })
         Text("""Raw ${'$'}x testo""")
         Entry(index = i, title = t ?: ("Brano " + (i + 1)), id = ("id" + i))
+        latestMessage("Backup completato")
+        progress = "Backup audio: " + done
+        failure("Autorizzazione annullata")
         fun f() {
             val name = when (state) {
                 IDLE -> "idle"
@@ -286,7 +293,8 @@ def self_test() -> None:
         "Disattiva ripetizione", "Ripeti brano", "Artista sconosciuto",
         "Fatto: ", "Annulla", "Lettura degli audio", "Aggiunta a Musica",
         "Spostata in Altri audio", "Nessun risultato", "Raw ${'$'}x testo",
-        "Brano ", "Verifica in corso", "Sposta in Altri audio", "Sposta in Musica",
+        "Brano ", "Backup completato", "Backup audio: ", "Autorizzazione annullata",
+        "Verifica in corso", "Sposta in Altri audio", "Sposta in Musica",
         "Aggiunta", "audio-$id",
     ]
     found = [text for _, text, is_ui in scan(sample) if is_ui]
@@ -295,53 +303,80 @@ def self_test() -> None:
                          % (expected, found))
 
 
-def load_baseline() -> Counter:
-    allowed: Counter = Counter()
-    if not BASELINE.exists():
-        return allowed
-    for number, raw in enumerate(BASELINE.read_text(encoding="utf-8").splitlines(), 1):
-        if not raw.strip() or raw.startswith("#"):
+def raw_error_text(source: str):
+    """Yield the line of each exception message that would reach the UI."""
+    for number, line in enumerate(source.splitlines(), 1):
+        code = line.split("//", 1)[0]
+        if code.lstrip().startswith("*"):
             continue
-        name, _, literal = raw.partition("\t")
-        if not literal:
-            raise SystemExit("%s:%d: expected <file>TAB<json string>" % (BASELINE.name, number))
-        allowed[(name, json.loads(literal))] += 1
-    return allowed
+        if RAW_ERROR_TEXT.search(code):
+            yield number
+
+
+def check(sources: Path, root: Path) -> list[str]:
+    """Return one GitHub annotation per problem in every source file."""
+    errors = []
+    for path in sorted(p for p in sources.rglob("*") if p.suffix in EXTENSIONS):
+        name = path.relative_to(root).as_posix()
+        source = path.read_text(encoding="utf-8")
+        lines = source.splitlines()
+        for line, text in ui_literals(path):
+            if DATA_MARKER.search(lines[line - 1]):
+                continue
+            errors.append("::error file=%s,line=%d::Hard-coded UI text %s: use "
+                          "stringResource/getString with keys in res/values/strings.xml "
+                          "and res/values-it/strings.xml"
+                          % (name, line, json.dumps(text, ensure_ascii=False)))
+        for line in raw_error_text(source):
+            errors.append("::error file=%s,line=%d::An exception message is shown to the "
+                          "user: throw a UserFacingError and show context.userMessage(error)"
+                          % (name, line))
+    return errors
+
+
+def self_test_new_file() -> None:
+    """A literal in a file that did not exist before must fail the check."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        sources = root / "app/src/main/java"
+        package = sources / "app/openmusic/feature"
+        package.mkdir(parents=True)
+        (package / "Clean.kt").write_text(
+            'Text(stringResource(R.string.ok))\n'
+            'Log.d("Tag", "state=$x")\n'
+            'notifyUser(context.userMessage(failure))\n'
+            'val fileName = name ?: "audio-$id" // not UI text: stored file name\n',
+            encoding="utf-8")
+        (package / "NewScreen.kt").write_text(
+            '@Composable fun NewScreen() {\n'
+            '    Text("Fake new screen")\n'
+            '}\n'
+            'fun f() { notifyUser("Errore: " + failure.localizedMessage) }\n'
+            'fun g() { latestMessage(error.message.orEmpty()) }\n', encoding="utf-8")
+        found = [e.split("::")[1] for e in check(sources, root)]
+        expected = ["error file=app/src/main/java/app/openmusic/feature/NewScreen.kt,line=%d" % n
+                    for n in (2, 4, 4, 5)]
+        if found != expected:
+            raise SystemExit("check_ui_literals new-file self-test failed:\n  expected %s\n"
+                             "  found    %s" % (expected, found))
 
 
 def main(argv: list[str]) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     self_test()
-    found: dict[tuple[str, str], list[int]] = {}
-    for name in MIGRATED_FILES:
-        for line, text in ui_literals(SOURCES / name):
-            found.setdefault((name, text), []).append(line)
+    self_test_new_file()
+    files = sorted(p for p in SOURCES.rglob("*") if p.suffix in EXTENSIONS)
     if "--list" in argv:
-        for (name, text), lines in sorted(found.items()):
-            for line in lines:
-                print("%s:%d\t%s" % (name, line, json.dumps(text, ensure_ascii=False)))
+        for path in files:
+            for line, text in ui_literals(path):
+                print("%s:%d\t%s" % (path.relative_to(ROOT).as_posix(), line,
+                                     json.dumps(text, ensure_ascii=False)))
         return 0
-
-    allowed = load_baseline()
-    errors = 0
-    for (name, text), lines in sorted(found.items()):
-        extra = len(lines) - allowed.get((name, text), 0)
-        for line in lines[len(lines) - extra:] if extra > 0 else []:
-            errors += 1
-            print("::error file=app/src/main/java/app/openmusic/%s,line=%d::"
-                  "Hard-coded UI text %s: use stringResource/getString with keys in "
-                  "res/values/strings.xml and res/values-it/strings.xml"
-                  % (name, line, json.dumps(text, ensure_ascii=False)))
-    for (name, text), count in sorted(allowed.items()):
-        stale = count - len(found.get((name, text), []))
-        if stale > 0:
-            errors += 1
-            print("::error file=scripts/ui-literals-baseline.txt::Stale baseline entry "
-                  "(%d unused): %s %s. Remove it from the baseline."
-                  % (stale, name, json.dumps(text, ensure_ascii=False)))
-    total = sum(len(v) for v in found.values())
-    print("UI literals: %d in %d migrated files, %d allowed by the F5 baseline, %d errors"
-          % (total, len(MIGRATED_FILES), sum(allowed.values()), errors))
+    errors = check(SOURCES, ROOT)
+    for error in errors:
+        print(error)
+    print("UI text check: %d source files under %s, %d errors"
+          % (len(files), SOURCES.relative_to(ROOT).as_posix(), len(errors)))
     return 1 if errors else 0
 
 

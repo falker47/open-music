@@ -117,14 +117,16 @@ class PlaylistEditingTest {
     @Test fun renameRejectsBlankLongAndCaseInsensitiveCollision() {
         val one = list("first")
         val other = list("second").copy(name = "Jazz")
-        for (invalid in listOf(" ", "x".repeat(161), "jAzZ")) {
-            var rejected = false
+        val problems = listOf(" ", "x".repeat(161), "jAzZ").map { invalid ->
             try {
                 PlaylistNameEditor.rename(one, listOf(one, other), invalid, "now")
-            } catch (_: IllegalArgumentException) {
-                rejected = true
+                null
+            } catch (rejected: IllegalArgumentException) {
+                // The app translates the problem; core never returns UI text.
+                (rejected as PlaylistNameException).problem
             }
-            assertTrue(rejected)
         }
+        assertEquals(listOf(PlaylistNameProblem.INVALID_LENGTH,
+            PlaylistNameProblem.INVALID_LENGTH, PlaylistNameProblem.DUPLICATE), problems)
     }
 }

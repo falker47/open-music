@@ -19,7 +19,6 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.io.IOException
 import java.security.MessageDigest
 
 internal data class DigestResult(val hash: String, val reused: Boolean)
@@ -170,7 +169,7 @@ internal class MediaHashCache(private val context: Context) {
                     }
                     val md = MessageDigest.getInstance("SHA-256")
                     val stream = context.contentResolver.openInputStream(Uri.parse(file.uri))
-                        ?: throw IOException("Audio non accessibile")
+                        ?: throw UserFacingIOException(R.string.error_audio_not_accessible)
                     stream.use { input ->
                         val buffer = ByteArray(256 * 1024)
                         while (true) {
@@ -183,7 +182,7 @@ internal class MediaHashCache(private val context: Context) {
                     job?.ensureActive()
                     val after = fingerprint(file.uri)
                     if (before != null && before != after)
-                        throw IOException("Il file audio è cambiato durante l'analisi")
+                        throw UserFacingIOException(R.string.error_audio_changed_during_analysis)
                     val digest = md.digest()
                     val hex = "0123456789abcdef"
                     val hash = buildString(digest.size * 2) {

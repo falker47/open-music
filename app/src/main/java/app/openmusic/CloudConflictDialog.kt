@@ -10,9 +10,43 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import app.openmusic.core.CloudConflictReason
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+import java.time.format.FormatStyle
+import java.util.Locale
+
+internal fun conflictReasonRes(reason: CloudConflictReason?): Int = when (reason) {
+    CloudConflictReason.IDENTITY_MISMATCH -> R.string.conflict_reason_identity
+    CloudConflictReason.INVALID_HISTORY -> R.string.conflict_reason_invalid_history
+    CloudConflictReason.CONCURRENT_EDITS -> R.string.conflict_reason_concurrent
+    CloudConflictReason.MISSING_REVISIONS -> R.string.conflict_reason_missing_revisions
+    CloudConflictReason.CHECKPOINT_MISMATCH -> R.string.conflict_reason_checkpoint
+    CloudConflictReason.DELETED_ON_DRIVE -> R.string.conflict_reason_deleted_on_drive
+    CloudConflictReason.DELETED_ON_PHONE -> R.string.conflict_reason_deleted_on_phone
+    CloudConflictReason.MISSING_REMOTE_HISTORY -> R.string.conflict_reason_missing_history
+    CloudConflictReason.LOCAL_MISSING -> R.string.conflict_reason_local_missing
+    null -> R.string.conflict_reason_versions_differ
+}
+
+/**
+ * A date recorded by a device (ISO-8601 instant), shown in the app language and the
+ * device time zone. Anything else is shown as recorded, as before.
+ */
+internal fun localizedRecordedDate(value: String, locale: Locale, zone: ZoneId): String = try {
+    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(locale)
+        .format(Instant.parse(value).atZone(zone))
+} catch (_: DateTimeParseException) {
+    value.take(16)
+}
 
 /** One scrollable, vertically stacked dialog: actions never share AlertDialog's footer row. */
 @Composable
@@ -25,6 +59,9 @@ internal fun CloudConflictDialog(
         mutableStateOf(conflict.remoteHeads.firstOrNull()?.revisionId)
     }
     val heads = conflict.remoteHeads.map { it.revisionId }.toSet()
+    val locale = LocalConfiguration.current.locales[0]
+    val zone = ZoneId.systemDefault()
+    val untitled = stringResource(R.string.track_untitled)
     fun choose(choice: CloudConflictChoice) {
         onResolve(CloudResolution(choice, heads, selectedRemote))
     }
@@ -41,27 +78,29 @@ internal fun CloudConflictDialog(
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(9.dp),
             ) {
-                Text("Versioni diverse", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.conflict_title), style = MaterialTheme.typography.titleLarge)
                 Text(conflict.title, style = MaterialTheme.typography.titleMedium,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(conflict.reason, style = MaterialTheme.typography.bodySmall,
+                Text(stringResource(conflictReasonRes(conflict.reason)), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (conflict.locallyDeleted) {
-                    Text("Eliminata sul telefono · nessuna copia locale da sovrascrivere",
+                    Text(stringResource(R.string.conflict_deleted_on_phone),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary)
                 }
                 conflict.localPreview?.let { local ->
-                    Text("Telefono · " + local.trackCount + " brani" +
-                        if (local.updatedAt.isBlank()) "" else " · " + local.updatedAt.take(16),
+                    val count = pluralStringResource(R.plurals.conflict_track_count,
+                        local.trackCount, local.trackCount)
+                    Text(stringResource(R.string.conflict_phone_version,
+                        if (local.updatedAt.isBlank()) count
+                        else count + " · " + localizedRecordedDate(local.updatedAt, locale, zone)),
                         style = MaterialTheme.typography.bodyMedium)
                 }
-                Text("Date registrate dai dispositivi, non verificate. " +
-                    "La versione più recente non viene scelta automaticamente.",
+                Text(stringResource(R.string.conflict_dates_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (conflict.remoteHeads.isNotEmpty()) {
-                    Text("Versioni su Drive", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.conflict_drive_versions), style = MaterialTheme.typography.labelLarge)
                     conflict.remoteHeads.forEachIndexed { index, head ->
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -75,8 +114,11 @@ internal fun CloudConflictDialog(
                             Column(Modifier.weight(1f)) {
                                 val preview = conflict.remotePreviews[head.revisionId]
                                 Text(
-                                    (if (head.deleted) "Eliminata · " else "Drive · ") +
-                                        (preview?.name ?: ("Versione " + (index + 1))),
+                                    stringResource(
+                                        if (head.deleted) R.string.conflict_remote_deleted
+                                        else R.string.conflict_remote_drive,
+                                        preview?.name
+                                            ?: stringResource(R.string.conflict_version_number, index + 1)),
                                     style = MaterialTheme.typography.bodyMedium,
                                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
@@ -88,10 +130,12 @@ internal fun CloudConflictDialog(
                                         " · +" + remoteIds.count { it !in localIds } +
                                             "/−" + localIds.count { it !in remoteIds }
                                     } else ""
+                                    val count = pluralStringResource(R.plurals.conflict_track_count,
+                                        preview.trackCount, preview.trackCount)
                                     Text(
-                                        preview.trackCount.toString() + " brani" +
-                                            if (preview.updatedAt.isBlank()) deltas
-                                            else " · " + preview.updatedAt.take(16) + deltas,
+                                        count + if (preview.updatedAt.isBlank()) deltas
+                                            else " · " + localizedRecordedDate(
+                                                preview.updatedAt, locale, zone) + deltas,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -99,10 +143,11 @@ internal fun CloudConflictDialog(
                                         val localIds = local.tracks.map { it.id }.toSet()
                                         val additions = preview.tracks.filter {
                                             it.id !in localIds
-                                        }.map { it.name }
+                                        }.map { it.name ?: untitled }
                                         if (additions.isNotEmpty()) Text(
-                                            "Nuovi: " + additions.take(2).joinToString(", ") +
-                                                if (additions.size > 2) "…" else "",
+                                            stringResource(R.string.conflict_new_tracks,
+                                                additions.take(2).joinToString(", ") +
+                                                    if (additions.size > 2) "…" else ""),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -116,38 +161,38 @@ internal fun CloudConflictDialog(
                         OutlinedButton(
                             onClick = { choose(CloudConflictChoice.KEEP_LOCAL) },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        ) { Text("Usa playlist del telefono") }
+                        ) { Text(stringResource(R.string.conflict_keep_local)) }
                     }
                     if (conflict.locallyDeleted) {
                         OutlinedButton(
                             onClick = { choose(CloudConflictChoice.KEEP_DELETED) },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        ) { Text("Conferma eliminazione anche su Drive") }
+                        ) { Text(stringResource(R.string.conflict_keep_deleted)) }
                     }
                     OutlinedButton(
                         onClick = { choose(CloudConflictChoice.USE_REMOTE) },
                         enabled = selectedRemote != null,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     ) {
-                        Text(if (conflict.remoteHeads.any {
+                        Text(stringResource(if (conflict.remoteHeads.any {
                                 it.revisionId == selectedRemote && it.deleted
-                            }) "Accetta eliminazione Drive" else "Ripristina versione Drive")
+                            }) R.string.conflict_accept_drive_deletion else R.string.conflict_use_drive))
                     }
                     if (conflict.hasLocal) {
                         Button(
                             onClick = { choose(CloudConflictChoice.DUPLICATE_LOCAL) },
                             enabled = selectedRemote != null,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        ) { Text("Conserva entrambe") }
+                        ) { Text(stringResource(R.string.conflict_keep_both)) }
                     }
                 } else {
-                    Text("Cronologia cloud da verificare: nessuna modifica verrà applicata.",
+                    Text(stringResource(R.string.conflict_history_check),
                         style = MaterialTheme.typography.bodySmall)
                 }
                 TextButton(
                     onClick = onCancel,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                ) { Text("Più tardi") }
+                ) { Text(stringResource(R.string.later)) }
             }
         }
     }

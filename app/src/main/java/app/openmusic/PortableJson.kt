@@ -51,28 +51,26 @@ object PortableJson {
     }
 
     fun decode(text: String): PortablePlaylist {
-        require(text.toByteArray(Charsets.UTF_8).size <= 2_000_000) { "Playlist troppo grande" }
+        requireUserFacing(text.toByteArray(Charsets.UTF_8).size <= 2_000_000, R.string.error_playlist_too_large)
         return fromObject(JSONObject(text))
     }
 
     fun fromObject(json: JSONObject): PortablePlaylist {
-        require(json.optString("kind") == "portable_playlist" && json.optInt("schema_version") == 1) {
-            "Formato playlist non supportato"
-        }
+        requireUserFacing(json.optString("kind") == "portable_playlist" && json.optInt("schema_version") == 1, R.string.error_playlist_format_unsupported)
         val id = json.getString("playlist_id").trim()
         val name = json.getString("name").trim()
-        require(id.isNotEmpty() && name.isNotEmpty() && name.length <= 160) { "ID o nome non valido" }
+        requireUserFacing(id.isNotEmpty() && name.isNotEmpty() && name.length <= 160, R.string.error_playlist_id_or_name_invalid)
         val tracks = json.getJSONArray("tracks")
-        require(tracks.length() <= 20_000) { "Troppi brani nella playlist" }
+        requireUserFacing(tracks.length() <= 20_000, R.string.error_playlist_too_many_tracks)
         val entries = buildList {
             repeat(tracks.length()) { i ->
                 val entry = tracks.getJSONObject(i)
                 val identity = entry.getJSONObject("identity")
                 val meta = identity.getJSONObject("metadata")
                 val hash = stringOrNull(identity, "sha256")?.lowercase()
-                require(hash == null || Regex("[a-f0-9]{64}").matches(hash)) { "SHA-256 non valido" }
+                requireUserFacing(hash == null || Regex("[a-f0-9]{64}").matches(hash), R.string.error_sha_invalid)
                 val entryId = entry.getString("entry_id").trim()
-                require(entryId.isNotEmpty()) { "entry_id non valido" }
+                requireUserFacing(entryId.isNotEmpty(), R.string.error_entry_id_invalid)
                 val source = meta.optString("source", "filename").takeIf { it == "tags" } ?: "filename"
                 val duration = if (meta.isNull("duration_ms") || !meta.has("duration_ms")) null
                     else meta.getLong("duration_ms").takeIf { it >= 0L }

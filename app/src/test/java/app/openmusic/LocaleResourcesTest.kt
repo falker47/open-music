@@ -8,23 +8,42 @@ import org.junit.Test
 import org.w3c.dom.Element
 
 /**
- * English (`values/`) is the default language and Italian (`values-it/`) must
- * translate every key, in every strings file (strings.xml, strings_about.xml, …).
+ * English (`values/`) is the default language. Every language folder
+ * (`values-it/`, and any later `values-xx/`) must translate every key, in every
+ * strings file (strings.xml, strings_about.xml, …), with the same placeholders.
  */
 class LocaleResourcesTest {
     private val res = File("src/main/res")
+    private val stringTags = setOf("string", "plurals", "string-array")
+    private val languageFolder = Regex("""values-([a-z]{2,3})(-r[A-Z]{2})?""")
+
+    private fun xmlFiles(folder: String): List<File> =
+        File(res, folder).listFiles { f -> f.extension == "xml" }.orEmpty().sortedBy { it.name }
+
+    private fun elements(file: File): List<Element> {
+        val root = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+            .parse(file).documentElement
+        val children = root.childNodes
+        return (0 until children.length).mapNotNull { children.item(it) as? Element }
+    }
+
+    /** Every values-* folder that defines strings; each must be a language folder. */
+    private fun translations(): List<String> {
+        val folders = res.listFiles { f -> f.isDirectory && f.name.startsWith("values-") }
+            .orEmpty().map { it.name }.sorted()
+            .filter { folder -> xmlFiles(folder).any { file ->
+                elements(file).any { it.tagName in stringTags } } }
+        val other = folders.filterNot { languageFolder.matches(it) }
+        assertEquals("Strings outside values/ and language folders", emptyList<String>(), other)
+        return folders
+    }
 
     /** key -> format placeholders, per quantity for plurals. */
     private fun translatable(folder: String): Map<String, Set<String>> {
-        val files = File(res, folder).listFiles { f -> f.extension == "xml" }.orEmpty()
         val keys = mutableMapOf<String, Set<String>>()
-        for (file in files.sortedBy { it.name }) {
-            val root = DocumentBuilderFactory.newInstance().newDocumentBuilder()
-                .parse(file).documentElement
-            val children = root.childNodes
-            for (i in 0 until children.length) {
-                val node = children.item(i) as? Element ?: continue
-                if (node.tagName !in setOf("string", "plurals", "string-array")) continue
+        for (file in xmlFiles(folder)) {
+            for (node in elements(file)) {
+                if (node.tagName !in stringTags) continue
                 if (node.getAttribute("translatable") == "false") continue
                 val name = node.tagName + ":" + node.getAttribute("name")
                 check(name !in keys) { "$name defined twice in $folder" }
@@ -45,27 +64,44 @@ class LocaleResourcesTest {
             .flatMap { pattern.findAll(it.textContent).map { m -> m.value } }.toSet()
     }
 
-    @Test fun italianTranslatesExactlyTheEnglishKeys() {
+    @Test fun everyLanguageTranslatesExactlyTheEnglishKeys() {
         val english = translatable("values")
-        val italian = translatable("values-it")
         assertTrue("values/ has no translatable strings", english.isNotEmpty())
-        assertEquals("Missing in values-it", emptySet<String>(), english.keys - italian.keys)
-        assertEquals("Missing in values (English default)", emptySet<String>(),
-            italian.keys - english.keys)
+        val folders = translations()
+        assertTrue("values-it missing", "values-it" in folders)
+        for (folder in folders) {
+            val translated = translatable(folder)
+            assertEquals("Missing in $folder", emptySet<String>(), english.keys - translated.keys)
+            assertEquals("In $folder but not in values (English default)", emptySet<String>(),
+                translated.keys - english.keys)
+        }
     }
 
     @Test fun translationsKeepTheSamePlaceholders() {
         val english = translatable("values")
-        val italian = translatable("values-it")
-        val mismatched = english.filter { (key, args) -> key in italian && italian[key] != args }
-            .map { (key, args) -> "$key en=$args it=${italian[key]}" }
-        assertEquals(emptyList<String>(), mismatched)
+        for (folder in translations()) {
+            val translated = translatable(folder)
+            val mismatched = english.filter { (key, args) ->
+                key in translated && translated[key] != args
+            }.map { (key, args) -> "$folder $key en=$args translated=${translated[key]}" }
+            assertEquals(emptyList<String>(), mismatched)
+        }
+    }
+
+    @Test fun placeholdersAreNumbered() {
+        // %s/%d without a position cannot be reordered by a translation.
+        val bare = Regex("""%[-#+ 0,(]*\d*(\.\d+)?[sdfx]""")
+        for (folder in listOf("values") + translations()) {
+            val offenders = xmlFiles(folder).flatMap { elements(it) }
+                .filter { it.tagName in stringTags && bare.containsMatchIn(it.textContent) }
+                .map { folder + ":" + it.getAttribute("name") }
+            assertEquals(emptyList<String>(), offenders)
+        }
     }
 
     @Test fun pluralsDefineTheOtherQuantity() {
-        for (folder in listOf("values", "values-it")) {
-            val files = File(res, folder).listFiles { f -> f.extension == "xml" }.orEmpty()
-            for (file in files) {
+        for (folder in listOf("values") + translations()) {
+            for (file in xmlFiles(folder)) {
                 val plurals = DocumentBuilderFactory.newInstance().newDocumentBuilder()
                     .parse(file).getElementsByTagName("plurals")
                 for (i in 0 until plurals.length) {
@@ -80,7 +116,7 @@ class LocaleResourcesTest {
         }
     }
 
-    @Test fun perAppLanguageOffersEnglishAndItalian() {
+    @Test fun perAppLanguageOffersExactlyTheTranslatedLanguages() {
         val manifest = File("src/main/AndroidManifest.xml").readText()
         assertTrue("android:localeConfig missing",
             manifest.contains("android:localeConfig=\"@xml/locales_config\""))
@@ -88,6 +124,8 @@ class LocaleResourcesTest {
             .parse(File(res, "xml/locales_config.xml")).getElementsByTagName("locale")
         val locales = (0 until config.length)
             .map { (config.item(it) as Element).getAttribute("android:name") }
-        assertEquals(listOf("en", "it"), locales)
+        val languages = listOf("en") +
+            translations().map { languageFolder.matchEntire(it)!!.groupValues[1] }
+        assertEquals(languages, locales)
     }
 }

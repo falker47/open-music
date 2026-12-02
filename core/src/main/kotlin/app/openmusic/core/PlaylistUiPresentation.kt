@@ -5,15 +5,18 @@ enum class PlaylistMenuCommand {
     NEW_PLAYLIST, IMPORT, EXPORT, RENAME, DELETE, RELINK
 }
 
+/** What the playlist subtitle says about its tracks; the app translates it. */
+enum class PlaylistAvailability { ANALYZING, NEEDS_VERIFICATION, COMPLETE }
+
 /** Pure Playlist/seek presentation geometry, independent of the Android SDK. */
 object PlaylistUiPresentation {
-    fun availability(
-        available: Int, total: Int, analyzing: Boolean, needsVerification: Boolean,
-    ): String = when {
-        analyzing -> "$available / $total confermati · verifica in corso"
-        needsVerification -> "$available / $total confermati · da verificare"
-        else -> "$available / $total brani disponibili"
-    }
+    /** An incomplete analysis never appears as completed. */
+    fun availability(analyzing: Boolean, needsVerification: Boolean): PlaylistAvailability =
+        when {
+            analyzing -> PlaylistAvailability.ANALYZING
+            needsVerification -> PlaylistAvailability.NEEDS_VERIFICATION
+            else -> PlaylistAvailability.COMPLETE
+        }
 
     /** The navigation never duplicates the active tab for 2+ playlists. */
     fun selectorTabCount(playlistCount: Int): Int = if (playlistCount > 0) 1 else 0
