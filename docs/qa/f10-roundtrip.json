@@ -1,0 +1,14 @@
+{
+  "kind": "portable_playlist",
+  "schema_version": 1,
+  "playlist_id": "f10-r8-roundtrip-0001",
+  "name": "F10 R8 round-trip",
+  "created_at": "2026-12-02T18:00:00Z",
+  "updated_at": "2026-12-02T18:00:00Z",
+  "tracks": [
+    {"entry_id": "e1", "identity": {"sha256": "1111111111111111111111111111111111111111111111111111111111111111", "filename_hint": "sintetico-uno.mp3", "metadata": {"artist": "Artista Sintetico", "title": "Brano Uno", "album": "Album di prova", "duration_ms": 180000, "source": "tags"}}},
+    {"entry_id": "e2", "identity": {"sha256": "2222222222222222222222222222222222222222222222222222222222222222", "filename_hint": "sintetico-due.flac", "metadata": {"artist": null, "title": "Città è perché — ü", "album": null, "duration_ms": null, "source": "filename"}}},
+    {"entry_id": "e3", "identity": {"sha256": "1111111111111111111111111111111111111111111111111111111111111111", "filename_hint": "sintetico-uno.mp3", "metadata": {"artist": "Artista Sintetico", "title": "Brano Uno", "album": "Album di prova", "duration_ms": 180000, "source": "tags"}}},
+    {"entry_id": "e4", "identity": {"sha256": null, "filename_hint": "legacy-senza-hash.ogg", "metadata": {"artist": "Legacy", "title": "Senza hash", "album": null, "duration_ms": 1, "source": "tags"}}}
+  ]
+}

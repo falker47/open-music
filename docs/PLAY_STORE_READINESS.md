@@ -55,7 +55,8 @@ Questo registro non è una certificazione del comportamento su dispositivo.
 5. **R8:** installare la variante `app-qa-optimized.apk`, confrontarla
    alla QA non minificata, ripetere i percorsi player + Google OAuth/Drive,
    verificare l'assenza di classi eliminate necessarie tramite reflection
-   o serializzazione.
+   o serializzazione. Regole, round-trip del codec e passo manuale in
+   [ANDROID_LIBRARY_QA.md](ANDROID_LIBRARY_QA.md#f10-17--build-store-r8-percorso-rapido-e-misure).
 6. **Google Drive:** OAuth su dispositivo reale, sincronizzazione offline
    e conflitti, backup audio su rete Wi-Fi e ripristino senza sovrascritture.
 
