@@ -1,6 +1,7 @@
-/* Open Music site: system fonts only, nothing loaded from other hosts. */
+/* Open Music site: system fonts only, nothing loaded from other hosts.
+   Dark only, with the app's own palette (MusicPalette in MusicUi.kt). */
 :root {
-  color-scheme: dark light;
+  color-scheme: dark;
   --bg: #121212;
   --surface: #1e1d1c;
   --border: #403832;
@@ -8,17 +9,6 @@
   --muted: #c1b8b0;
   --accent: #ed8840;
   --code-bg: #2a2623;
-}
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #fbf8f4;
-    --surface: #ffffff;
-    --border: #e4dbd2;
-    --text: #1e1d1c;
-    --muted: #5c524b;
-    --accent: #9a4a12;
-    --code-bg: #f1ebe4;
-  }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
