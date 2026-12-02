@@ -258,6 +258,7 @@ internal fun MusicBrandIdentity(modifier: Modifier = Modifier) {
 @Composable
 internal fun MusicHeader(
     enabled: Boolean, onScan: () -> Unit, onQueue: () -> Unit,
+    onAbout: () -> Unit,
 ) {
     Row(
         Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 14.dp).heightIn(min = 40.dp),
@@ -272,6 +273,7 @@ internal fun MusicHeader(
             Icon(Icons.Rounded.Refresh, contentDescription = "Scansiona dispositivo",
                 tint = MusicPalette.primary, modifier = Modifier.size(24.dp))
         }
+        AboutButton(onClick = onAbout)
     }
 }
 

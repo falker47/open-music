@@ -156,6 +156,7 @@ private fun OpenMusicApp() {
     var queueEntries by remember { mutableStateOf(emptyList<MusicQueueEntry>()) }
     var currentQueueIndex by remember { mutableIntStateOf(-1) }
     var showQueue by remember { mutableStateOf(false) }
+    var showAbout by remember { mutableStateOf(false) }
     var position by remember { mutableLongStateOf(0L) }
     var duration by remember { mutableLongStateOf(0L) }
     var currentUri by remember { mutableStateOf<Uri?>(null) }
@@ -1262,6 +1263,7 @@ private fun OpenMusicApp() {
             },
         )
     }
+    if (showAbout) AboutDialog(onDismiss = { showAbout = false })
     if (showQueue) {
         MusicQueueSheet(
             entries = queueEntries,
@@ -1443,6 +1445,7 @@ private fun OpenMusicApp() {
                     enabled = busy.isEmpty(),
                     onScan = { requestScan() },
                     onQueue = { showQueue = true },
+                    onAbout = { showAbout = true },
                 ) else MusicPlaylistHeader(
                     enabled = busy.isEmpty() && localLoaded && !audioBackup.busy,
                     cloudLinked = cloudLinked,
