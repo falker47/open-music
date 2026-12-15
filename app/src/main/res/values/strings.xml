@@ -2,7 +2,7 @@
 <!-- English is the default language. Every key needs the same key in values-it/strings.xml
      (LocaleResourcesTest). No visible text is written in Kotlin (scripts/check_ui_literals.py). -->
 <resources>
-    <string name="app_brand_name" translatable="false">Open Music</string>
+    <string name="app_brand_name" translatable="false">Songstash</string>
 
     <!-- Navigation -->
     <string name="nav_library">Library</string>
@@ -134,7 +134,7 @@
     <string name="error_auto_backup_not_authorized">Automatic backup not authorized for this account</string>
     <string name="error_drive_storage_full">Google Drive storage full</string>
     <string name="error_drive_backup_http">Drive backup HTTP %1$d</string>
-    <string name="error_backup_folder_ambiguous">Several Open Music Audio Backup folders: ambiguous choice</string>
+    <string name="error_backup_folder_ambiguous">Several Songstash Audio Backup folders: ambiguous choice</string>
     <string name="error_drive_invalid_range">Drive confirmed an invalid range</string>
     <string name="error_remote_id_unconfirmed">Remote file ID not confirmed</string>
     <string name="error_drive_invalid_offset">Drive confirmed an invalid offset</string>
@@ -446,12 +446,12 @@
     <string name="backup_library_title">Whole library backup</string>
     <string name="backup_files_title">Audio backup to Google Drive</string>
     <plurals name="backup_confirm_library">
-        <item quantity="one">Upload %1$d music file from the library to the visible Drive folder Open Music Audio Backup? Files already there with the same SHA-256 won\'t be duplicated. The files use your Google Drive storage.</item>
-        <item quantity="other">Upload %1$d music files from the library to the visible Drive folder Open Music Audio Backup? Files already there with the same SHA-256 won\'t be duplicated. The files use your Google Drive storage.</item>
+        <item quantity="one">Upload %1$d music file from the library to the visible Drive folder Songstash Audio Backup? Files already there with the same SHA-256 won\'t be duplicated. The files use your Google Drive storage.</item>
+        <item quantity="other">Upload %1$d music files from the library to the visible Drive folder Songstash Audio Backup? Files already there with the same SHA-256 won\'t be duplicated. The files use your Google Drive storage.</item>
     </plurals>
     <plurals name="backup_confirm_selected">
-        <item quantity="one">Upload %1$d selected music file to the visible Drive folder Open Music Audio Backup? Files already there with the same SHA-256 won\'t be duplicated. The files use your Google Drive storage.</item>
-        <item quantity="other">Upload %1$d selected music files to the visible Drive folder Open Music Audio Backup? Files already there with the same SHA-256 won\'t be duplicated. The files use your Google Drive storage.</item>
+        <item quantity="one">Upload %1$d selected music file to the visible Drive folder Songstash Audio Backup? Files already there with the same SHA-256 won\'t be duplicated. The files use your Google Drive storage.</item>
+        <item quantity="other">Upload %1$d selected music files to the visible Drive folder Songstash Audio Backup? Files already there with the same SHA-256 won\'t be duplicated. The files use your Google Drive storage.</item>
     </plurals>
     <string name="backup_auto_option">Automatically upload new tracks when you open or scan the app (Wi-Fi only)</string>
     <string name="backup_allow_metered">Allow mobile data or other metered networks</string>

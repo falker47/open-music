@@ -7,17 +7,31 @@ In questo file e nel repository ci sono solo dati **pubblici**: nomi, regole, im
 
 | Variante | `applicationId` | Nome nel launcher | Firma | Dove va |
 | --- | --- | --- | --- | --- |
-| `release` (AAB) | `io.github.falker47.openmusic` | Open Music | chiave di **upload** | Play Console, a mano |
-| `qa`, `qaOptimized` (APK) | `io.github.falker47.openmusic.qa` | Open Music QA | chiave **QA** | prerelease GitHub `qa-*` |
-| `debug` (APK) | `io.github.falker47.openmusic.debug` | Open Music Debug | debug del runner | solo CI |
+| `release` (AAB) | `io.github.falker47.songstash` | Songstash | chiave di **upload** | Play Console, a mano |
+| `qa`, `qaOptimized` (APK) | `io.github.falker47.songstash.qa` | Songstash QA | chiave **QA** | prerelease GitHub `qa-*` |
+| `debug` (APK) | `io.github.falker47.songstash.debug` | Songstash Debug | debug del runner | solo CI |
 
-Il namespace Kotlin resta `app.openmusic`. Le tre identità si installano una accanto all'altra.
-Le QA installate prima con `app.openmusic` non si aggiornano: esporta le playlist JSON v1 e reinstalla.
-Il client OAuth Android di `app.openmusic` non vale per `.qa`: per `.qa` ne esiste già uno dedicato (stesso SHA-1 QA); quello del pacchetto Play arriva con F8.
+Namespace Kotlin e package sono `app.songstash`. Le tre identità si installano una accanto all'altra.
+Le installazioni con un ID precedente alla rinomina (#30) non si aggiornano: esporta le playlist JSON v1 e reinstalla.
+Ogni client OAuth Android vale per un solo ID e un solo SHA-1: dopo la rinomina servono client nuovi per `.qa` (SHA-1 QA)
+e per il pacchetto Play (SHA-1 di Play App Signing della nuova app).
+
+## Nomi storici della firma
+
+La rinomina in Songstash (#30) **non tocca** i nomi legati a chiavi e secret già esistenti, perché cambiarli vorrebbe dire
+rifare secret e keystore:
+
+- secret Actions `OPEN_MUSIC_UPLOAD_SIGNING` e `OPEN_MUSIC_QA_SIGNING`, e le variabili `OPEN_MUSIC_*` che la CI e
+  [`app/build.gradle.kts`](../app/build.gradle.kts) ne ricavano;
+- alias `openmusic-upload` e `openmusic-qa`;
+- keystore locali in `%USERPROFILE%\.open-music\` (gli script `prepare-*-signing.ps1` li cercano lì);
+- impronte in [`.github/signing/`](../.github/signing/).
+
+La chiave di upload resta la stessa anche per la nuova app Play.
 
 ## Versioni
 
-- `versionName`: una sola fonte, `openMusicVersionName` in [`gradle.properties`](../gradle.properties).
+- `versionName`: una sola fonte, `songstashVersionName` in [`gradle.properties`](../gradle.properties).
 - `versionCode` = ora del commit HEAD (committer time, secondi UTC) − `1735689600` (2025-01-01T00:00:00Z).
   Stesso commit, stesso codice; ogni commit successivo ha un codice più alto. Il limite Play (2.100.000.000) arriva nel 2091.
   Play rifiuta un AAB con codice non superiore all'ultimo caricato, quindi un commit "più vecchio" non passa mai.
@@ -65,7 +79,7 @@ Per un AAB firmato da un branch che non è `main`/`feat/**`/`fix/**`: avvio manu
 
 ## Play Console (a mano, nessuna pubblicazione dalla CI)
 
-1. Crea l'app in [Play Console](https://play.google.com/console) con il package `io.github.falker47.openmusic`.
+1. Crea l'app in [Play Console](https://play.google.com/console) con il package `io.github.falker47.songstash`.
 2. Test interno: crea una release, lascia attivo Play App Signing (chiave generata da Google), carica `app-release.aab`
    della prerelease `play-<sha12>` e controlla che `upload-signing-info.txt` riporti lo stesso commit.
 3. Aggiungi il tuo account ai tester e installa dal link di partecipazione.
@@ -80,7 +94,9 @@ Per un AAB firmato da un branch che non è `main`/`feat/**`/`fix/**`: avvio manu
 | Firma app, chiave in uso: post-quantistica (beta) | `41:CD:84:D7:9C:05:5F:51:94:F1:FC:8E:D8:62:48:8B:D8:EA:F7:39` | `44:73:DE:EF:08:9E:B6:1C:30:02:D2:30:3C:17:40:70:C1:A3:50:56:15:0F:B6:7A:BC:E8:92:18:F3:9F:13:B9` |
 | Firma app, chiave precedente (primo uso 02/12/2026 09:12) | `DC:37:FE:14:43:22:6C:49:77:9F:86:46:57:6C:00:5B:2F:DB:DA:43` | `2B:A1:81:7E:D0:6F:A7:58:A8:89:74:3F:7A:A5:88:7B:7F:D3:15:F7:3F:AD:F0:1E:03:C7:8F:82:18:8C:2E:E6` |
 
-Fonte: Play Console → Open Music → Integrità dell'app → Firma dell'app, letta il 02/12/2026 dopo la prima release
+Le righe «Firma app» valgono per l'app Play creata prima della rinomina (#30): la nuova app Songstash avrà una sua chiave
+di firma app, con impronte da copiare qui (§ Play Console, passo 4). Quella di upload non cambia.
+Fonte: Play Console → app precedente → Integrità dell'app → Firma dell'app, letta il 02/12/2026 dopo la prima release
 di test interno (`versionCode` 60510810, commit `8c791d6`). Play ha creato l'app con Play App Signing e chiave generata da Google:
 la chiave «in uso» è predisposta per la crittografia post-quantistica e ha due certificati; la pagina elenca anche una
 chiave «precedente», che è l'unica nello snippet Digital Asset Links proposto da Play.

@@ -1,4 +1,4 @@
-# Open Music — Google Drive playlist metadata synchronization (QA milestone)
+# Songstash — Google Drive playlist metadata synchronization (QA milestone)
 
 **Status 26 October 2026:** opt-in **manual** synchronization implemented in the Android client; compiling unit tests and assembling an APK does **not** validate an OAuth grant or a real Google Drive transfer. QA requires a Google Cloud OAuth client for the exact Android signing certificate. Streaming music from cloud and full background sync remain outside this milestone.
 
@@ -50,7 +50,7 @@ secret.** Production signing is independent and not set up by this workflow.
    and prints the **public** SHA-1 fingerprint. Keep an **encrypted backup**
    of the `.p12` and its password offline; never paste either into a PR,
    issue, log, chat or public file.
-2. In [GitHub Actions repository secrets](https://github.com/falker47/open-music/settings/secrets/actions),
+2. In [GitHub Actions repository secrets](https://github.com/falker47/songstash/settings/secrets/actions),
    add exactly one **repository** secret called `OPEN_MUSIC_QA_SIGNING`,
    pasting the clipboard payload as its value. This is a JSON object holding
    `keystoreBase64` and `password`; Base64 is encoding, **not encryption**,
@@ -65,7 +65,7 @@ secret.** Production signing is independent and not set up by this workflow.
    enable Google Drive API in a project controlled by the owner. Configure
    [Google Auth Platform](https://console.cloud.google.com/auth/overview)
    (Branding/Audience, test accounts while in Testing) and an **Android OAuth
-   client**, package name `io.github.falker47.openmusic.qa` (QA builds; the store
+   client**, package name `io.github.falker47.songstash.qa` (QA builds; the store
    package and its clients come with F8, see [RELEASE_SIGNING.md](RELEASE_SIGNING.md)), SHA-1 copied from the
    **published QA release's** `qa-signing-info.txt`. Configure/declare the
    **`https://www.googleapis.com/auth/drive.appdata`** scope. No OAuth

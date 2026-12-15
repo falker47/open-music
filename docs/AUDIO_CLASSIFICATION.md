@@ -1,4 +1,4 @@
-# Open Music audio classification — evidence-based heuristic (Android QA)
+# Songstash audio classification — evidence-based heuristic (Android QA)
 
 **Status:** experimental rule set, not an audio-content classifier. The 26 October 2026 device screenshots show 779/795 in Musica, 16/795 in Altri audio, with legitimate songs (including artwork and named artists) under Altri audio and uncertain filenames under Musica. This is an observed classification defect, not evidence of the raw MediaStore flag values or override history on that phone.
 

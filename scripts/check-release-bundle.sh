@@ -4,15 +4,15 @@
 #   scripts/check-release-bundle.sh <bundle.aab> <expected-cert: SHA-256 or file> [package]
 # Expected versionCode/versionName are recomputed here, independently of Gradle:
 #   versionCode = HEAD committer time (s) - 1735689600 (2025-01-01T00:00:00Z)
-#   versionName = openMusicVersionName in gradle.properties
+#   versionName = songstashVersionName in gradle.properties
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BUNDLE="$(realpath "$1")"
 EXPECTED_CERT="$2"
-PACKAGE="${3:-io.github.falker47.openmusic}"
+PACKAGE="${3:-io.github.falker47.songstash}"
 
 VERSION_CODE=$(( $(git log -1 --format=%ct) - 1735689600 ))
-VERSION_NAME="$(sed -n 's/^openMusicVersionName=//p' gradle.properties)"
+VERSION_NAME="$(sed -n 's/^songstashVersionName=//p' gradle.properties)"
 test -n "$VERSION_NAME"
 
 MANIFEST="$(mktemp)"

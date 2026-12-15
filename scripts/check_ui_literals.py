@@ -261,7 +261,7 @@ def self_test() -> None:
         val key = "chiave tecnica"
         AnimatedContent(targetState = s, label = "screenTransition") { }
         if (uri.scheme == "content") { }
-        Log.d("OpenMusicPlayback", "state=$name")
+        Log.d("SongstashPlayback", "state=$name")
         MusicEmptyState(title = "Nessun risultato", onAction = { search = "" })
         Text("""Raw ${'$'}x testo""")
         Entry(index = i, title = t ?: ("Brano " + (i + 1)), id = ("id" + i))
@@ -339,7 +339,7 @@ def self_test_new_file() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         sources = root / "app/src/main/java"
-        package = sources / "app/openmusic/feature"
+        package = sources / "app/songstash/feature"
         package.mkdir(parents=True)
         (package / "Clean.kt").write_text(
             'Text(stringResource(R.string.ok))\n'
@@ -354,7 +354,7 @@ def self_test_new_file() -> None:
             'fun f() { notifyUser("Errore: " + failure.localizedMessage) }\n'
             'fun g() { latestMessage(error.message.orEmpty()) }\n', encoding="utf-8")
         found = [e.split("::")[1] for e in check(sources, root)]
-        expected = ["error file=app/src/main/java/app/openmusic/feature/NewScreen.kt,line=%d" % n
+        expected = ["error file=app/src/main/java/app/songstash/feature/NewScreen.kt,line=%d" % n
                     for n in (2, 4, 4, 5)]
         if found != expected:
             raise SystemExit("check_ui_literals new-file self-test failed:\n  expected %s\n"

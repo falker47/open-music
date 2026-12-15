@@ -29,7 +29,7 @@ nella stessa PR che lo introduce. Una riga senza motivazione fa fallire il contr
 | `android.permission.INTERNET` | app | Chiamate a Google Drive (sync delle playlist, backup e ripristino audio), solo dopo che l'utente collega Drive. |
 | `android.permission.ACCESS_NETWORK_STATE` | app | Prima del backup audio controlla che ci sia rete e che non sia a consumo, se l'utente non ha permesso i dati mobili. |
 | `android.permission.WAKE_LOCK` | libreria `media3-exoplayer` | Lo aggiunge Media3 per tenere attiva la CPU durante la riproduzione. Oggi l'app non chiama `setWakeMode`; resta per non cambiare il player. |
-| `io.github.falker47.openmusic.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | libreria `androidx.core` | Permesso di firma della sola app, usato da AndroidX per i receiver registrati a runtime e non esportati. Non dà accesso a dati. |
+| `io.github.falker47.songstash.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | libreria `androidx.core` | Permesso di firma della sola app, usato da AndroidX per i receiver registrati a runtime e non esportati. Non dà accesso a dati. |
 <!-- /allowlist:permissions -->
 
 ## Host di rete

@@ -1,4 +1,4 @@
-# Open Music — lyrics source decision (updated 6 November 2026)
+# Songstash — lyrics source decision (updated 6 November 2026)
 
 ## Decision
 
@@ -11,7 +11,7 @@ from other apps or scraping clients are used.
 
 The removed core code modelled three separate source rights:
 1. QUERY: permission to call a source API.
-2. DISPLAY: permission to show the returned third-party text in Open Music.
+2. DISPLAY: permission to show the returned third-party text in Songstash.
 3. STORE_OFFLINE: permission to retain the text on the device (requires DISPLAY too).
 
 Unspecified permission is **not** interpreted as granted.
@@ -53,7 +53,7 @@ and personal use do not provide a general app-distribution license.
 - A track change cancels the old read. No unlicensed remote fetch, API key,
   library-wide HTTP scan, audio modification or Google Drive operation.
 - There is no download needed to keep embedded lyrics offline: they are already
-  in the user's original local file. Open Music does not duplicate them in
+  in the user's original local file. Songstash does not duplicate them in
   its app-private storage.
 
 Known current limits: no automatic web lyrics when tags are absent; no download
@@ -86,7 +86,7 @@ portable playlist JSON v1, OAuth or backup workflows.
 ## Maintainer reply — 6 November 2026
 
 Bini (lrc.red) confirmed in a direct email to the developer:
-- Open Music's free non-commercial API use is allowed; contact him again before any commercial use.
+- Songstash's free non-commercial API use is allowed; contact him again before any commercial use.
 - App-private caching may be indefinite and is encouraged. Clearly credit and link to lrc.red.
 - No bulk endpoint or infrastructure allowance for library-wide download: request one track only as needed and avoid unnecessary calls.
 - lrc.red does **not** own or grant copyright permissions for the lyric words; those must be obtained independently.
@@ -122,7 +122,7 @@ Neither lrc.red, LRCLIB nor LRCGET currently establishes a verified blanket subl
 
 | Operation | Practical assessment |
 | --- | --- |
-| Distribute Open Music without lyrics bundled | Not itself a distribution of lyrics; ordinary app/player code is distinct from content licensing. |
+| Distribute Songstash without lyrics bundled | Not itself a distribution of lyrics; ordinary app/player code is distinct from content licensing. |
 | A user device requests one lyric from lrc.red | API access is permitted non-commercially by the provider, on demand. Provider permission is **not** a copyright license for third-party song text. |
 | Privately show a fetched song lyric on the device | Not necessarily a public communication or independently unlawful just because it is on screen. However, the text remains protected, and the legality of obtaining, reproducing and displaying it depends on source authorization, the specific facts and any applicable exceptions. No blanket permission established for the app's intended general-purpose behavior. |
 | Keep an offline private copy | A persistent reproduction (not merely transient technical caching). Source-specific lyrics permission or a demonstrably applicable statutory exception is needed. The provider allows caching as an API matter but cannot sublicense the words. |
@@ -140,7 +140,7 @@ The **device-only** design removes developer hosting and public redistribution b
 ### Free-source and repertoire limits (6 November 2026)
 
 - **lrc.red:** maintainer expressly permits free noncommercial API access, per-song requests and indefinite app-private cache with credit; **does not grant content copyrights**. Do not prefetch an entire library. Actual fraction of a real user's commercial repertoire with legally sublicensable texts: **not verified**.
-- **LRCLIB/LRCGET:** open public lyrics endpoint and open-source client; open-source code license is not an explicit blanket permission for copyright-protected contributed words. No verified rights bundle for third-party public Android display plus offline retention. LRCGET's bulk functionality must not be treated as authorization for Open Music to perform batch downloads.
+- **LRCLIB/LRCGET:** open public lyrics endpoint and open-source client; open-source code license is not an explicit blanket permission for copyright-protected contributed words. No verified rights bundle for third-party public Android display plus offline retention. LRCGET's bulk functionality must not be treated as authorization for Songstash to perform batch downloads.
 - **Better Lyrics and other aggregators:** technical access, cached responses or timings are not sufficient proof of underlying rights, territorial coverage and perpetual retention terms.
 - **Musixmatch / LyricFind:** licensed-catalog businesses; no publicly established **zero-cost, no-server, open Android client** permission for full commercial lyrics **and offline cache**. Written free-use and rights coverage terms are being explored. **UMPG** controls only its actual authorized shares/work, not all music worldwide.
 - **Explicitly open/per-work repertoire:** e.g. [PubDomainOnly](https://github.com/kennethyork/PubDomainOnly) describes a 4,987-item corpus (3,653 declared CC0 originals and 1,334 US-focused public-domain examples). Individual lyric copyright status, creator rights, Italian territory, correspondence to commercial recordings and timing are **not independently verified**. This is not a substitute for the user's normal commercial catalog. **No responsible percentage coverage** of a user library can be estimated from this count, and no arbitrary commercial track is thereby authorized.
@@ -159,7 +159,7 @@ On 6 November 2026, exploratory inquiries were sent to official contacts at **Ly
 
 **Independent check after the initial legal review; no rights gate opened.**
 
-- [Spicy Lyrics API, Developer Terms dated 5 November 2026](https://developers.spicylyrics.org/terms) §§4–8 expressly permits in-app display of returned material and app-private caching of responses, **limited to 30 days** with refresh or deletion; it prohibits bulk extraction and external lyrics download/export and requires visible source-specific attribution. Section 8 explicitly **does not license underlying song words**. Only contributor-generated timing/formatting **sync data** has a limited sublicense. Apple Music/Spotify-sourced word content carries no rights warranty. Therefore this service **cannot clear mainstream lyrics text** for the proposed public Open Music app, nor can its 30-day cache permission override copyrights.
+- [Spicy Lyrics API, Developer Terms dated 5 November 2026](https://developers.spicylyrics.org/terms) §§4–8 expressly permits in-app display of returned material and app-private caching of responses, **limited to 30 days** with refresh or deletion; it prohibits bulk extraction and external lyrics download/export and requires visible source-specific attribution. Section 8 explicitly **does not license underlying song words**. Only contributor-generated timing/formatting **sync data** has a limited sublicense. Apple Music/Spotify-sourced word content carries no rights warranty. Therefore this service **cannot clear mainstream lyrics text** for the proposed public Songstash app, nor can its 30-day cache permission override copyrights.
 - [LRCLIB API docs](https://lrclib.net/docs) mention optional registration and API-authorization documents; these concern API access/rate limits and **do not demonstrate underlying song-word rights**. No rights-granting LRCLIB registration attempted.
 - [Warner Chappell Music official digital licensing FAQ](https://warnerchappell.com/faqs/) identifies `wcmdigital@warnerchappell.com` for digital-license questions. On 6 November an **individual, non-binding** request was sent asking specifically whether a zero-cost public-client grant could cover full lyric display **and** app-private offline retention for any Warner-controlled works in Italy/EU; awaiting substantive reply. No fees or terms accepted. This is separate from the inquiries to LyricFind, UMPG, Musixmatch and SIAE already described.
 - [Google's public explanation of lyrics rights](https://blog.google/products-and-platforms/products/search/how-we-help-you-find-lyrics-google-search/) confirms that lawful large-scale public lyrics display is addressed with payments to the publishers and separate licenses from content providers, unlike simply accessing a free endpoint. This does not exclude narrower individual exceptions; it is evidence about publisher-controlled display licensing.

@@ -22,7 +22,7 @@ Confrontata il 02/12/2026 con `PRIVACY.md` (F2 #9): le due dicono le stesse cose
     durata, SHA-256 e nome del file come suggerimento) con le revisioni, nella cartella
     nascosta `appDataFolder`;
   - le copie dei file audio scelti, o della libreria intera, nella cartella visibile
-    «Open Music Audio Backup», con un manifest (nome del file, SHA-256, dimensione,
+    «Songstash Audio Backup», con un manifest (nome del file, SHA-256, dimensione,
     tipo MIME, `permissionId`). L'auto-upload è facoltativo e gira solo ad app aperta,
     su Wi-Fi.
 - Il backup di sistema Android è attivo (`android:allowBackup="true"`).
@@ -33,8 +33,8 @@ Confrontata il 02/12/2026 con `PRIVACY.md` (F2 #9): le due dicono le stesse cose
 | --- | --- | --- |
 | L'app raccoglie o condivide dati utente dei tipi richiesti? | Sì | Il trasferimento facoltativo su Drive va dichiarato (decisione del 29/11/2026 in [DECISIONS.md](DECISIONS.md)). |
 | Tutti i dati raccolti sono crittografati in transito? | Sì | Solo HTTPS verso Google Drive; i gateway rifiutano URL non HTTPS e il manifest vieta il traffico in chiaro. |
-| Gli utenti possono chiedere la cancellazione dei dati? | Sì | Lo sviluppatore non conserva nulla. L'utente cancella da Drive la cartella «Open Music Audio Backup» e, da Impostazioni di Drive › Gestisci app, i dati nascosti di Open Music. «Scollega» nell'app revoca l'accesso ma non cancella i file su Drive: la privacy policy deve dirlo. |
-| L'app permette di creare un account? | No | Non esiste un account Open Music; Google serve solo ad autorizzare Drive. Quindi non serve l'URL di cancellazione dell'account. |
+| Gli utenti possono chiedere la cancellazione dei dati? | Sì | Lo sviluppatore non conserva nulla. L'utente cancella da Drive la cartella «Songstash Audio Backup» e, da Impostazioni di Drive › Gestisci app, i dati nascosti di Songstash. «Scollega» nell'app revoca l'accesso ma non cancella i file su Drive: la privacy policy deve dirlo. |
+| L'app permette di creare un account? | No | Non esiste un account Songstash; Google serve solo ad autorizzare Drive. Quindi non serve l'URL di cancellazione dell'account. |
 
 ### Tipi di dati
 
@@ -71,7 +71,7 @@ della guida Play).
    Android, non il codice dell'app; da decidere se escludere i dati privati con
    `dataExtractionRules`. F3 non cambia questo comportamento.
 4. **Esenzione «upload sul proprio cloud»:** la FAQ Play esenta l'upload diretto sul
-   cloud dell'utente solo se l'app non accede ai dati. Open Music legge l'audio e lo
+   cloud dell'utente solo se l'app non accede ai dati. Songstash legge l'audio e lo
    carica con il proprio codice, quindi la bozza dichiara la raccolta.
 5. **Google Play services (`play-services-auth`):** non esiste una pagina Google di
    dichiarazione dati per questa libreria. Ricontrollare nel Play SDK Index prima

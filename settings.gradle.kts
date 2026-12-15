@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "open-music"
+rootProject.name = "songstash"
 include(":core", ":app")

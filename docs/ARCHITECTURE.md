@@ -1,4 +1,4 @@
-# Open Music — Architecture and acceptance gates
+# Songstash — Architecture and acceptance gates
 
 **Status:** Android first QA candidate. No private music or provider account has been accessed during this work.
 

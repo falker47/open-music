@@ -40,7 +40,7 @@ expect_fail "signature removed" scripts/check-release-bundle.sh "$WORK/unsigned.
 OTHER="$(printf '00:%.0s' {1..31})00"
 expect_fail "other certificate" scripts/check-release-bundle.sh "$WORK/signed.aab" "$OTHER"
 
-expect_fail "other package" scripts/check-release-bundle.sh "$WORK/signed.aab" "$CERT" app.openmusic
+expect_fail "other package" scripts/check-release-bundle.sh "$WORK/signed.aab" "$CERT" app.songstash
 
 # Nothing signed with the disposable key may survive this script.
 rm -f "$AAB"

@@ -33,7 +33,7 @@ try {
             -storepass:env OPEN_MUSIC_QA_KEYTOOL_PASSWORD `
             -alias 'openmusic-qa' -keypass:env OPEN_MUSIC_QA_KEYTOOL_PASSWORD `
             -keyalg RSA -keysize 3072 -validity 3650 `
-            -dname 'CN=Open Music QA, OU=QA, O=Open Music'
+            -dname 'CN=Songstash QA, OU=QA, O=Songstash'
         if ($LASTEXITCODE -ne 0) { throw 'Could not create the QA keystore.' }
     }
     $certificate = & $tool -list -v -storetype PKCS12 -keystore $path `

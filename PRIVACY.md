@@ -1,21 +1,21 @@
-# Open Music · Informativa sulla privacy / Privacy policy
+# Songstash · Informativa sulla privacy / Privacy policy
 
-Versione pubblicata / Published version: https://falker47.github.io/open-music/privacy/
+Versione pubblicata / Published version: https://falker47.github.io/songstash/privacy/
 
 [Italiano](#italiano) · [English](#english)
 
 ## Italiano
 
-Ultimo aggiornamento: 2 dicembre 2026.
+Ultimo aggiornamento: 15 dicembre 2026.
 
-Open Music (`io.github.falker47.openmusic`) è un player musicale per Android, gratuito e
-open source con licenza MIT ([codice sorgente](https://github.com/falker47/open-music)).
+Songstash (`io.github.falker47.songstash`) è un player musicale per Android, gratuito e
+open source con licenza MIT ([codice sorgente](https://github.com/falker47/songstash)).
 Questa informativa descrive cosa fa l'app con i tuoi dati. Pubblico l'app come Falker Studio,
 sviluppatore indipendente e titolare del trattamento; i contatti sono in fondo alla pagina.
 
 ### In breve
 
-- La musica, le playlist e le impostazioni restano sul tuo dispositivo. Open Music non ha un server e io non ricevo nessun tuo dato.
+- La musica, le playlist e le impostazioni restano sul tuo dispositivo. Songstash non ha un server e io non ricevo nessun tuo dato.
 - Per usare l'app non serve un account.
 - Google Drive è facoltativo: lo colleghi tu, e solo per le funzioni che scegli.
 - Nell'app non ci sono pubblicità, analytics, crash reporting di terzi né altri strumenti di tracciamento.
@@ -23,7 +23,7 @@ sviluppatore indipendente e titolare del trattamento; i contatti sono in fondo a
 
 ### Dati sul dispositivo
 
-Con il permesso di accesso ai file audio, Open Music legge dalla libreria del dispositivo
+Con il permesso di accesso ai file audio, Songstash legge dalla libreria del dispositivo
 (MediaStore) titolo, artista, album, durata, nome del file e altri metadati dei brani, oltre
 alle copertine e ai testi già incorporati nei file. Legge il contenuto dei file audio per
 riprodurli e per calcolarne l'impronta SHA-256, che serve a riconoscere un brano anche dopo
@@ -40,11 +40,11 @@ indirizzi interni dei file né credenziali. Il file va dove scegli tu.
 
 ### Google Drive (facoltativo)
 
-Open Music usa Google Drive solo se lo colleghi tu, e chiede l'accesso solo per la funzione
+Songstash usa Google Drive solo se lo colleghi tu, e chiede l'accesso solo per la funzione
 che stai usando. Le autorizzazioni sono due e distinte.
 
-- **Sincronizzazione delle playlist** (`drive.appdata`). Le revisioni delle playlist, con gli stessi dati dell'esportazione JSON, sono salvate nella cartella dati dell'app sul tuo Google Drive, nascosta e accessibile solo a Open Music. Ogni sincronizzazione la avvii tu.
-- **Backup e ripristino dell'audio** (`drive.file`). Open Music carica le copie dei brani che scegli, o dell'intera libreria se lo chiedi, nella cartella «Open Music Audio Backup» del tuo Google Drive, con un elenco che riporta nome, dimensione, tipo e impronta SHA-256 di ogni file. Con questa autorizzazione l'app vede solo i file che ha creato lei. Il caricamento automatico resta spento finché non lo attivi, e funziona solo con l'app aperta e su Wi-Fi o su una rete senza limiti di traffico. Il ripristino salva i file nella cartella che scegli, ne verifica l'impronta e non sovrascrive file esistenti.
+- **Sincronizzazione delle playlist** (`drive.appdata`). Le revisioni delle playlist, con gli stessi dati dell'esportazione JSON, sono salvate nella cartella dati dell'app sul tuo Google Drive, nascosta e accessibile solo a Songstash. Ogni sincronizzazione la avvii tu.
+- **Backup e ripristino dell'audio** (`drive.file`). Songstash carica le copie dei brani che scegli, o dell'intera libreria se lo chiedi, nella cartella «Songstash Audio Backup» del tuo Google Drive, con un elenco che riporta nome, dimensione, tipo e impronta SHA-256 di ogni file. Con questa autorizzazione l'app vede solo i file che ha creato lei. Il caricamento automatico resta spento finché non lo attivi, e funziona solo con l'app aperta e su Wi-Fi o su una rete senza limiti di traffico. Il ripristino salva i file nella cartella che scegli, ne verifica l'impronta e non sovrascrive file esistenti.
 
 L'accesso passa dai servizi Google Play. Il token di accesso resta in memoria solo per
 l'operazione in corso e l'app non lo salva né lo esporta. Per riconoscere l'account
@@ -55,13 +55,13 @@ Per i file salvati su Google Drive vale l'[informativa privacy di Google](https:
 Puoi scollegare Drive dall'app in qualsiasi momento e revocare l'accesso dalle
 [impostazioni del tuo account Google](https://myaccount.google.com/connections).
 Scollegare Drive non cancella i file già caricati: restano nel tuo Drive finché non li
-elimini tu. La cartella «Open Music Audio Backup» si elimina come qualsiasi cartella di
+elimini tu. La cartella «Songstash Audio Backup» si elimina come qualsiasi cartella di
 Drive; i dati nascosti delle playlist si eliminano dalle impostazioni di Google Drive sul
-web, in «Gestisci app», con l'opzione per eliminare i dati nascosti di Open Music.
+web, in «Gestisci app», con l'opzione per eliminare i dati nascosti di Songstash.
 
 ### Backup di Android
 
-Open Music lascia attivo Android Auto Backup. Se sul dispositivo è attivo il backup
+Songstash lascia attivo Android Auto Backup. Se sul dispositivo è attivo il backup
 nell'account Google, Android può copiare i dati privati dell'app (playlist,
 classificazioni, cache delle impronte e stato della sincronizzazione) e ripristinarli
 quando reinstalli l'app o cambi telefono. I file audio non fanno parte di questo backup, e
@@ -79,7 +79,7 @@ puoi anche disattivarlo.
 
 Se hai scelto di condividere con Google i dati di utilizzo e diagnostica, Google Play può
 mostrarmi statistiche aggregate e anonime su arresti anomali e blocchi dell'app (Android
-vitals). Le raccoglie Google Play, non Open Music.
+vitals). Le raccoglie Google Play, non Songstash.
 
 ### Conservazione e cancellazione
 
@@ -91,7 +91,7 @@ quelli caricati su Google Drive restano dove li hai messi finché non li elimini
 ### Modifiche
 
 Se cambia il modo in cui l'app tratta i dati, aggiorno questa pagina e la data in alto. Lo
-storico delle versioni è nel [repository del progetto](https://github.com/falker47/open-music/commits/main/PRIVACY.md).
+storico delle versioni è nel [repository del progetto](https://github.com/falker47/songstash/commits/main/PRIVACY.md).
 
 ### Contatti
 
@@ -100,16 +100,16 @@ Ti chiedo di non pubblicare dati personali o file musicali nelle issue pubbliche
 
 ## English
 
-Last updated: December 2, 2026.
+Last updated: December 15, 2026.
 
-Open Music (`io.github.falker47.openmusic`) is a free, open-source music player for
-Android, released under the MIT license ([source code](https://github.com/falker47/open-music)).
+Songstash (`io.github.falker47.songstash`) is a free, open-source music player for
+Android, released under the MIT license ([source code](https://github.com/falker47/songstash)).
 This policy describes what the app does with your data. I publish the app as Falker Studio, an
 independent developer and the data controller; contact details are at the end of the page.
 
 ### Summary
 
-- Your music, playlists and settings stay on your device. Open Music has no server and I receive none of your data.
+- Your music, playlists and settings stay on your device. Songstash has no server and I receive none of your data.
 - You don't need an account to use the app.
 - Google Drive is optional: you connect it yourself, and only for the features you choose.
 - The app has no ads, no analytics, no third-party crash reporting and no other tracking tools.
@@ -117,7 +117,7 @@ independent developer and the data controller; contact details are at the end of
 
 ### Data on your device
 
-With the audio files permission, Open Music reads title, artist, album, duration, file name
+With the audio files permission, Songstash reads title, artist, album, duration, file name
 and other track metadata from the device library (MediaStore), along with cover art and
 lyrics already embedded in the files. It reads the content of the audio files to play them
 and to compute their SHA-256 fingerprint, which lets it recognize a track even after it has
@@ -134,11 +134,11 @@ addresses or credentials. The file goes wherever you choose.
 
 ### Google Drive (optional)
 
-Open Music uses Google Drive only if you connect it, and asks for access only for the
+Songstash uses Google Drive only if you connect it, and asks for access only for the
 feature you are using. There are two separate permissions.
 
-- **Playlist sync** (`drive.appdata`). Playlist revisions, with the same data as a JSON export, are stored in the app data folder of your Google Drive, which is hidden and accessible only to Open Music. You start each sync yourself.
-- **Audio backup and restore** (`drive.file`). Open Music uploads copies of the tracks you choose, or of your whole library if you ask, to the "Open Music Audio Backup" folder in your Google Drive, with a list of each file's name, size, type and SHA-256 fingerprint. With this permission the app sees only the files it created. Automatic upload stays off until you turn it on, and it runs only while the app is open and on Wi-Fi or an unmetered network. Restore saves files to the folder you choose, checks their fingerprint and never overwrites existing files.
+- **Playlist sync** (`drive.appdata`). Playlist revisions, with the same data as a JSON export, are stored in the app data folder of your Google Drive, which is hidden and accessible only to Songstash. You start each sync yourself.
+- **Audio backup and restore** (`drive.file`). Songstash uploads copies of the tracks you choose, or of your whole library if you ask, to the "Songstash Audio Backup" folder in your Google Drive, with a list of each file's name, size, type and SHA-256 fingerprint. With this permission the app sees only the files it created. Automatic upload stays off until you turn it on, and it runs only while the app is open and on Wi-Fi or an unmetered network. Restore saves files to the folder you choose, checks their fingerprint and never overwrites existing files.
 
 Access goes through Google Play services. The access token stays in memory only for the
 current operation, and the app neither stores nor exports it. To recognize the connected
@@ -150,13 +150,13 @@ Files stored in Google Drive are covered by [Google's privacy policy](https://po
 You can disconnect Drive from the app at any time and revoke access from your
 [Google Account settings](https://myaccount.google.com/connections). Disconnecting Drive
 doesn't delete files already uploaded: they stay in your Drive until you delete them. You
-can delete the "Open Music Audio Backup" folder like any Drive folder; the hidden playlist
+can delete the "Songstash Audio Backup" folder like any Drive folder; the hidden playlist
 data is deleted from Google Drive settings on the web, under "Manage apps", with the option
-to delete Open Music's hidden app data.
+to delete Songstash's hidden app data.
 
 ### Android backup
 
-Open Music keeps Android Auto Backup enabled. If backup to your Google Account is on for
+Songstash keeps Android Auto Backup enabled. If backup to your Google Account is on for
 your device, Android may copy the app's private data (playlists, classifications,
 fingerprint cache and sync state) and restore it when you reinstall the app or change
 phone. Audio files are not part of this backup, and neither is your consent to automatic
@@ -173,7 +173,7 @@ Google according to your device settings, where you can also turn it off.
 
 If you chose to share usage and diagnostics data with Google, Google Play may show me
 aggregated, anonymous statistics about app crashes and freezes (Android vitals). Google
-Play collects them, not Open Music.
+Play collects them, not Songstash.
 
 ### Retention and deletion
 
@@ -185,7 +185,7 @@ them until you delete them.
 ### Changes
 
 If the way the app handles data changes, I will update this page and the date at the top.
-The version history is in the [project repository](https://github.com/falker47/open-music/commits/main/PRIVACY.md).
+The version history is in the [project repository](https://github.com/falker47/songstash/commits/main/PRIVACY.md).
 
 ### Contact
 

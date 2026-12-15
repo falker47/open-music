@@ -1,4 +1,4 @@
-/* Open Music site: system fonts only, nothing loaded from other hosts.
+/* Songstash site: system fonts only, nothing loaded from other hosts.
    Dark only, with the app's own palette (MusicPalette in MusicUi.kt). */
 :root {
   color-scheme: dark;
