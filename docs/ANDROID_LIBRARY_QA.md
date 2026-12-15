@@ -1,4 +1,4 @@
-# Open Music Android library QA
+# Songstash Android library QA
 
 Use this checklist with the current public GitHub QA APK. CI checks JVM tests and
 the Android build; actual Android UI behavior and I/O timings need device testing.

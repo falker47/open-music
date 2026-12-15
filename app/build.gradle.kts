@@ -23,7 +23,8 @@ val uploadSigningReady = uploadStorePath != null && uploadPassword != null
 // Version rule (docs/RELEASE_SIGNING.md): versionName has one source, gradle.properties;
 // versionCode = committer time of HEAD in seconds since 2025-01-01T00:00:00Z.
 // Same commit -> same code; every later commit -> a higher code.
-val openMusicVersionName = providers.gradleProperty("openMusicVersionName").get()
+val songstashVersionName = providers.gradleProperty("songstashVersionName").get()
+val appName = "Songstash"
 val versionCodeEpochSeconds = 1_735_689_600L
 fun versionCodeFor(commitEpochSeconds: Long): Int {
     val code = commitEpochSeconds - versionCodeEpochSeconds
@@ -39,7 +40,7 @@ if (headCommitEpochSeconds == null && gradle.startParameter.taskNames.any {
     }) {
     throw GradleException("No git commit time; refusing a release build without its versionCode")
 }
-val openMusicVersionCode = headCommitEpochSeconds?.let(::versionCodeFor) ?: 1
+val songstashVersionCode = headCommitEpochSeconds?.let(::versionCodeFor) ?: 1
 tasks.register("verifyVersionCodeRule") {
     group = "verification"
     description = "Checks the documented versionCode rule on fixed vectors."
@@ -49,22 +50,22 @@ tasks.register("verifyVersionCodeRule") {
         check(versionCodeFor(1_795_910_401L) > versionCodeFor(1_795_910_400L))
         check(runCatching { versionCodeFor(versionCodeEpochSeconds) }.isFailure)
         check(runCatching { versionCodeFor(versionCodeEpochSeconds + 2_100_000_001L) }.isFailure)
-        check(headCommitEpochSeconds == null || openMusicVersionCode == versionCodeFor(headCommitEpochSeconds))
-        println("versionCode=$openMusicVersionCode versionName=$openMusicVersionName")
+        check(headCommitEpochSeconds == null || songstashVersionCode == versionCodeFor(headCommitEpochSeconds))
+        println("versionCode=$songstashVersionCode versionName=$songstashVersionName")
     }
 }
 android {
-    namespace = "app.openmusic"
+    namespace = "app.songstash"
     compileSdk = 36
 
     defaultConfig {
-        // Store identity (DECISIONS.md 2026-11-29); the Kotlin namespace stays app.openmusic.
-        applicationId = "io.github.falker47.openmusic"
+        // Store identity (DECISIONS.md 2026-12-15).
+        applicationId = "io.github.falker47.songstash"
         minSdk = 26
         targetSdk = 36
-        versionCode = openMusicVersionCode
-        versionName = openMusicVersionName
-        manifestPlaceholders["appLabel"] = "Open Music"
+        versionCode = songstashVersionCode
+        versionName = songstashVersionName
+        manifestPlaceholders["appLabel"] = appName
     }
     signingConfigs {
         if (qaSigningReady) {
@@ -89,7 +90,7 @@ android {
         getByName("debug") {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            manifestPlaceholders["appLabel"] = "Open Music Debug"
+            manifestPlaceholders["appLabel"] = "$appName Debug"
         }
         getByName("release") {
             signingConfig = if (uploadSigningReady) signingConfigs.getByName("upload") else null
@@ -102,7 +103,7 @@ android {
             initWith(getByName("debug"))
             applicationIdSuffix = ".qa"
             versionNameSuffix = "-qa"
-            manifestPlaceholders["appLabel"] = "Open Music QA"
+            manifestPlaceholders["appLabel"] = "$appName QA"
             signingConfig = if (qaSigningReady) signingConfigs.getByName("qa") else null
             matchingFallbacks += listOf("debug")
         }
@@ -112,7 +113,7 @@ android {
             initWith(getByName("release"))
             applicationIdSuffix = ".qa"
             versionNameSuffix = "-qa"
-            manifestPlaceholders["appLabel"] = "Open Music QA"
+            manifestPlaceholders["appLabel"] = "$appName QA"
             signingConfig = if (qaSigningReady) signingConfigs.getByName("qa") else null
             matchingFallbacks += listOf("release")
         }

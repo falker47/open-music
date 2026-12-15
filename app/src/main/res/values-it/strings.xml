@@ -132,7 +132,7 @@
     <string name="error_auto_backup_not_authorized">Backup automatico non autorizzato per questo account</string>
     <string name="error_drive_storage_full">Spazio Google Drive esaurito</string>
     <string name="error_drive_backup_http">Drive backup HTTP %1$d</string>
-    <string name="error_backup_folder_ambiguous">Più cartelle Open Music Audio Backup: scelta ambigua</string>
+    <string name="error_backup_folder_ambiguous">Più cartelle Songstash Audio Backup: scelta ambigua</string>
     <string name="error_drive_invalid_range">Drive ha confermato un intervallo non valido</string>
     <string name="error_remote_id_unconfirmed">ID file remoto non confermato</string>
     <string name="error_drive_invalid_offset">Drive ha confermato un offset non valido</string>
@@ -442,12 +442,12 @@
     <string name="backup_library_title">Backup dell\'intera libreria</string>
     <string name="backup_files_title">Backup audio su Google Drive</string>
     <plurals name="backup_confirm_library">
-        <item quantity="one">Caricare %1$d file musicale della libreria nella cartella Drive visibile Open Music Audio Backup? I file già presenti con lo stesso SHA-256 non verranno duplicati. I file utilizzano lo spazio del tuo Google Drive.</item>
-        <item quantity="other">Caricare %1$d file musicali della libreria nella cartella Drive visibile Open Music Audio Backup? I file già presenti con lo stesso SHA-256 non verranno duplicati. I file utilizzano lo spazio del tuo Google Drive.</item>
+        <item quantity="one">Caricare %1$d file musicale della libreria nella cartella Drive visibile Songstash Audio Backup? I file già presenti con lo stesso SHA-256 non verranno duplicati. I file utilizzano lo spazio del tuo Google Drive.</item>
+        <item quantity="other">Caricare %1$d file musicali della libreria nella cartella Drive visibile Songstash Audio Backup? I file già presenti con lo stesso SHA-256 non verranno duplicati. I file utilizzano lo spazio del tuo Google Drive.</item>
     </plurals>
     <plurals name="backup_confirm_selected">
-        <item quantity="one">Caricare %1$d file musicale selezionato nella cartella Drive visibile Open Music Audio Backup? I file già presenti con lo stesso SHA-256 non verranno duplicati. I file utilizzano lo spazio del tuo Google Drive.</item>
-        <item quantity="other">Caricare %1$d file musicali selezionati nella cartella Drive visibile Open Music Audio Backup? I file già presenti con lo stesso SHA-256 non verranno duplicati. I file utilizzano lo spazio del tuo Google Drive.</item>
+        <item quantity="one">Caricare %1$d file musicale selezionato nella cartella Drive visibile Songstash Audio Backup? I file già presenti con lo stesso SHA-256 non verranno duplicati. I file utilizzano lo spazio del tuo Google Drive.</item>
+        <item quantity="other">Caricare %1$d file musicali selezionati nella cartella Drive visibile Songstash Audio Backup? I file già presenti con lo stesso SHA-256 non verranno duplicati. I file utilizzano lo spazio del tuo Google Drive.</item>
     </plurals>
     <string name="backup_auto_option">Carica automaticamente i nuovi brani quando apri o scansioni l\'app (solo Wi-Fi)</string>
     <string name="backup_allow_metered">Consenti dati mobili o altre reti a consumo</string>

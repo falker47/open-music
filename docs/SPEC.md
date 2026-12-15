@@ -1,4 +1,4 @@
-# Open Music — Spec v1 (Play Store)
+# Songstash — Spec v1 (Play Store)
 
 **Stato:** APPROVATA da Maurizio il 29/11/2026. Decisioni in [DECISIONS.md](DECISIONS.md).
 
@@ -22,7 +22,7 @@ Persone con musica locale propria su Android 8+ (min API 26), che tengono alla p
 Upload in background ad app chiusa (WorkManager), streaming da cloud, pCloud, client Windows, Android Auto, testi da Internet (l'adapter lrc.red va escluso dalla build store), pubblicità, analytics, crash reporting di terzi, acquisti. Nessuna modifica al formato JSON v1.
 
 ## Stack
-Kotlin, Jetpack Compose, Media3 (ExoPlayer + MediaSessionService), modulo `core` in Kotlin/JVM puro, Google Drive REST con `drive.appdata` (playlist) e `drive.file` (audio), Gradle 8.13 / AGP 8.11.1 / JDK 17, target API 36. Build `release` con R8, AAB firmato con una chiave di upload dedicata e Play App Signing. ID pacchetto `io.github.falker47.openmusic`. Testi in `strings.xml` (en predefinito, it). Privacy policy e homepage su GitHub Pages (`falker47.github.io/open-music`).
+Kotlin, Jetpack Compose, Media3 (ExoPlayer + MediaSessionService), modulo `core` in Kotlin/JVM puro, Google Drive REST con `drive.appdata` (playlist) e `drive.file` (audio), Gradle 8.13 / AGP 8.11.1 / JDK 17, target API 36. Build `release` con R8, AAB firmato con una chiave di upload dedicata e Play App Signing. ID pacchetto `io.github.falker47.songstash`. Testi in `strings.xml` (en predefinito, it). Privacy policy e homepage su GitHub Pages (`falker47.github.io/songstash`).
 
 ## Criteri di successo
 - App in **produzione** sul Play Store con l'account personale, dopo un test chiuso di ≥12 tester per 14 giorni consecutivi.
@@ -35,4 +35,4 @@ Kotlin, Jetpack Compose, Media3 (ExoPlayer + MediaSessionService), modulo `core`
 - **Test chiuso:** trovare 12 tester attivi per 14 giorni è un vincolo umano, non tecnico.
 - **Debito QA:** molte funzioni sono scritte ma non provate su dispositivo; il cambio di ID pacchetto obbliga a reinstallare le QA attuali.
 - **Pagine da 16 KB:** `libandroidx.graphics.path.so` è ancora da verificare per arm64 e x86_64.
-- **Nome "Open Music":** ricerca D1 fatta il 01/12/2026 (#7). Il nome resta con un rischio residuo accettato, soprattutto per il marchio francese «OpenMusic» dell'IRCAM in classe 9 (vedi [DECISIONS.md](DECISIONS.md)).
+- **Nome «Songstash»:** scelto il 15/12/2026 (#30) dopo il controllo su WIPO Global Brand Database, Play Store e App Store; prima del merge della rinomina Maurizio fa la ricerca su TMview (classe 9). Il nome precedente non era utilizzabile (vedi [DECISIONS.md](DECISIONS.md)).

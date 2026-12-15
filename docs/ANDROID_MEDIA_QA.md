@@ -5,8 +5,8 @@ This QA increment deliberately **does not** create a custom lock-screen player o
 ## Minimal device test (same device, same 3+ local tracks)
 
 1. Install the current GitHub QA APK. If Android refuses to upgrade over the previous debug build, uninstall the previous app first and then reinstall; this intentionally clears app-private playlists during disposable QA. Play a local track; confirm the in-app title, artist and progress match the Android media card.
-2. While playing, send the app Home, lock the device and wake the screen **without unlocking**. Note whether a player card is visible on the lock screen. Unlock and verify the card still exists in the notification shade. Check Settings > Notifications > Lock screen (wording varies by OEM), any media-controls/lock-screen switches and, if available, compare another media player. Do not assume the missing card is an Open Music bug.
-3. Repeat Play/Pause and Next/Previous from **(a)** inside Open Music, **(b)** the notification shade with Open Music backgrounded, and **(c)** the locked screen if the OEM offers a player. For each, note approximate tap-to-audible-change delay, whether the title switches immediately and whether a spinner/buffering occurs. Compare cold first playback versus a track already playing.
+2. While playing, send the app Home, lock the device and wake the screen **without unlocking**. Note whether a player card is visible on the lock screen. Unlock and verify the card still exists in the notification shade. Check Settings > Notifications > Lock screen (wording varies by OEM), any media-controls/lock-screen switches and, if available, compare another media player. Do not assume the missing card is a Songstash bug.
+3. Repeat Play/Pause and Next/Previous from **(a)** inside Songstash, **(b)** the notification shade with Songstash backgrounded, and **(c)** the locked screen if the OEM offers a player. For each, note approximate tap-to-audible-change delay, whether the title switches immediately and whether a spinner/buffering occurs. Compare cold first playback versus a track already playing.
 4. While music plays, reopen the activity from Home; verify current title, transport state, position and progress, then skip and seek. Rotate the phone if auto-rotation is enabled; check playback continuity and UI synchronization.
 5. If available, try a Bluetooth/headset transport key, incoming competing audio focus (another audio app) and unplugging wired headphones. These are separate unverified cases, not assumed PASS.
 
@@ -16,10 +16,10 @@ When a computer with Android platform-tools is available, capture filtered logca
 
 ```sh
 adb logcat -c
-adb logcat -v time -s OpenMusicPlayback:D '*:S'
+adb logcat -v time -s SongstashPlayback:D '*:S'
 ```
 
-The debug-only tag `OpenMusicPlayback` reports a monotonic `elapsedMs` timestamp with `transport` commands that reached the session, `state=buffering/ready`, `isPlaying` and track transitions. It does not log filenames, track names, file paths or URIs. The `transport` callback fires **after Media3 has dispatched the controller interaction**, not at the actual tap: timestamps can help isolate post-dispatch buffering, but they **cannot alone measure tap-to-session dispatch latency**. A screen recording with visible touches and sound can supplement it.
+The debug-only tag `SongstashPlayback` reports a monotonic `elapsedMs` timestamp with `transport` commands that reached the session, `state=buffering/ready`, `isPlaying` and track transitions. It does not log filenames, track names, file paths or URIs. The `transport` callback fires **after Media3 has dispatched the controller interaction**, not at the actual tap: timestamps can help isolate post-dispatch buffering, but they **cannot alone measure tap-to-session dispatch latency**. A screen recording with visible touches and sound can supplement it.
 
 If audio changes promptly while the system card animates late, consider System UI/OEM presentation latency; if player stays buffering after command dispatch, investigate local decoding and disk reads. Do not attempt speculative performance tuning before gathering evidence.
 
@@ -32,7 +32,7 @@ Existing JSON v1, local-only scanning, playlist persistence rules, matching/anti
 - For this disposable QA phase, **uninstall/reinstall is permitted** when a different debug signing certificate prevents an in-place update. Doing so clears saved playlists. Export any playlist to portable JSON v1 only if you want to keep it. `Playlist · 0` after reinstall is expected, but the earlier screenshot alone does not prove whether the app was reinstalled.
 - Test with **three-button navigation**: the mini-player and its seek thumb must sit completely above the system navigation area; drag to 25% and 75% and verify audible position. Repeat with **gesture navigation**. Do not hide system controls.
 - Tap the mini-player title: **In riproduzione** opens. Check current title, artist, artwork if embedded locally, seek position/duration, play/pause, previous/next, system Back and **Libreria** return. Test after Home/reopening the Activity while audio keeps playing.
-- Play two local tracks with different embedded covers. `OpenMusicPlayback` now traces `track_transition` and `metadata_changed art_data/art_uri` with monotonic timestamps, but neither proves when the OEM System UI draws the media card. If the card lags and metadata was already current, capture a screen recording for device-side diagnosis. No ExoPlayer tuning or artificial lock-screen overlay is included.
+- Play two local tracks with different embedded covers. `SongstashPlayback` now traces `track_transition` and `metadata_changed art_data/art_uri` with monotonic timestamps, but neither proves when the OEM System UI draws the media card. If the card lags and metadata was already current, capture a screen recording for device-side diagnosis. No ExoPlayer tuning or artificial lock-screen overlay is included.
 - Test playlist persistence **within a single installation**: create or import a small playlist, fully close and reopen the app and confirm it is still there. Do not interpret missing playlists after an uninstall as a persistence defect. Former lists `Rock` and `aq` can only survive if they were exported and imported again.
 
 ## Temporary debug QA distribution
@@ -49,7 +49,7 @@ successful device QA. Actions artifacts remain disabled due to quota.
 
 ## Effective session queue — 3 November 2026
 
-Open Music exposes a Media3 physical queue that is the actual playback order.
+Songstash exposes a Media3 physical queue that is the actual playback order.
 When Shuffle is enabled, the service shuffles **only upcoming items** and moves
 them within its Media3 timeline without resetting the current item. The
 controller reads that same timeline in "Coda". Switching Shuffle off restores

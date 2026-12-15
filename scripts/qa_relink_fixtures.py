@@ -30,6 +30,8 @@ from pathlib import Path
 RATE = 22050
 BLOCK = 4096
 SECONDS = 20
+# Tags and vendor string predate the rename (#30): changing them would change the
+# bytes, and so the SHA-256 values recorded in the F6 QA register.
 ARTIST = "Open Music QA"
 ALBUM = "Open Music QA F6"
 

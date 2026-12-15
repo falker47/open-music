@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GitHub Pages site of Open Music (docs/site), see docs/DECISIONS.md.
+"""GitHub Pages site of Songstash (docs/site), see docs/DECISIONS.md.
 
   python3 scripts/site.py build           render docs/site/privacy/index.html from PRIVACY.md
   python3 scripts/site.py check           CI: pages, both languages, policy facts, app URL
@@ -26,8 +26,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "docs" / "site"
 POLICY = ROOT / "PRIVACY.md"
 PRIVACY_PAGE = SITE / "privacy" / "index.html"
-APP_LINKS = ROOT / "app/src/main/java/app/openmusic/AboutLinks.kt"
-BASE_URL = "https://falker47.github.io/open-music/"
+APP_LINKS = ROOT / "app/src/main/java/app/songstash/AboutLinks.kt"
+BASE_URL = "https://falker47.github.io/songstash/"
+REPO_URL = "https://github.com/falker47/songstash"
 PAGES_BRANCH = "gh-pages"
 LANGS = {"Italiano": "it", "English": "en"}
 CONTACT_HEADINGS = {"Contatti", "Contact"}
@@ -49,19 +50,19 @@ PAGE_TEMPLATE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Open Music · Privacy</title>
-<meta name="description" content="Informativa sulla privacy di Open Music · Open Music privacy policy">
+<title>Songstash · Privacy</title>
+<meta name="description" content="Informativa sulla privacy di Songstash · Songstash privacy policy">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <header class="top">
-<a class="brand" href="../">Open Music</a>
+<a class="brand" href="../">Songstash</a>
 <nav><a href="#italiano">Italiano</a> <a href="#english">English</a></nav>
 </header>
 <main class="policy">
 {body}
 </main>
-<footer><a href="../">Open Music</a> · <a href="https://github.com/falker47/open-music">GitHub</a> · MIT</footer>
+<footer><a href="../">Songstash</a> · <a href="{repo}">GitHub</a> · MIT</footer>
 </body>
 </html>
 """
@@ -136,7 +137,7 @@ def render_policy(markdown: str) -> str:
                 flush()
             para.append(line.strip())
     close("lang")
-    return PAGE_TEMPLATE.format(body="\n".join(out))
+    return PAGE_TEMPLATE.format(body="\n".join(out), repo=REPO_URL)
 
 
 def build() -> int:
@@ -228,7 +229,7 @@ def check_pages(pages: dict[str, str], errors: list[str]) -> None:
         hrefs = [href for link_lang, href in home.links if link_lang == lang]
         if "privacy/" not in hrefs:
             errors.append(f"index.html: '{lang}' section must link to privacy/")
-        if not any(h.startswith("https://github.com/falker47/open-music") for h in hrefs):
+        if not any(h.startswith(REPO_URL) for h in hrefs):
             errors.append(f"index.html: '{lang}' section must link to the source code")
         text = privacy.visible(lang)
         errors.extend(f"privacy/index.html: '{lang}' section does not state {fact!r}"
@@ -289,7 +290,7 @@ def check_live(base: str, local: dict[str, str], errors: list[str]) -> None:
     published = {}
     for name in PAGES:
         url = base + name.removesuffix("index.html")
-        request = urllib.request.Request(url, headers={"User-Agent": "open-music-site-check"})
+        request = urllib.request.Request(url, headers={"User-Agent": "songstash-site-check"})
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
                 status, body = response.status, response.read().decode("utf-8")
@@ -341,7 +342,7 @@ def publish(remote: str) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Open Music GitHub Pages site")
+    parser = argparse.ArgumentParser(description="Songstash GitHub Pages site")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("build", help="render the privacy page from PRIVACY.md")
     check_cmd = sub.add_parser("check", help="check docs/site (and the live site)")

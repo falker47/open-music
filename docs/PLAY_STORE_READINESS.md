@@ -1,4 +1,4 @@
-# Open Music — verifiche per la prima pubblicazione Google Play
+# Songstash — verifiche per la prima pubblicazione Google Play
 
 Stato al 2 dicembre 2026: l'app è sulla traccia di **test interno** di Play
 (F1 #8 chiusa); la **produzione non è autorizzata** prima del test chiuso (F14 #21)
@@ -66,7 +66,7 @@ Questo registro non è una certificazione del comportamento su dispositivo.
 - Dichiarazione `mediaPlayback` foreground service: descrizione, impatto
   interruzione e video dimostrativo richiesto in Play Console.
 - Chiave upload/Play App Signing e firma OAuth Android per certificato Play;
-  ID package `io.github.falker47.openmusic` e regola del versionCode in
+  ID package `io.github.falker47.songstash` e regola del versionCode in
   [RELEASE_SIGNING.md](RELEASE_SIGNING.md); provati su Internal testing il
   02/12/2026 (F1 #8). Resta il client OAuth Android per il certificato di Play App
   Signing (F8).
@@ -74,7 +74,7 @@ Questo registro non è una certificazione del comportamento su dispositivo.
   categoria, classificazione contenuti, target audience e dati di contatto.
 - Licenze/attribuzioni dipendenze e asset: audit della release ridotta.
 - Verificare l'eventuale obbligo di closed testing e accesso produzione
-  **sull'account di Open Music**, senza riutilizzare automaticamente
+  **sull'account di Songstash**, senza riutilizzare automaticamente
   test effettuati per altre app.
 - Non dichiarare completata la verifica R8 o il QA telefono prima di una
   prova effettiva dell'APK ottimizzato.

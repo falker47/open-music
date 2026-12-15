@@ -1,4 +1,4 @@
-# Open Music
+# Songstash
 
 **Your music. Your playlists. Your cloud.**
 
@@ -35,7 +35,7 @@ Android-first, local-first music player with portable playlists independent of f
 
 ## Open source
 
-Open Music is a **public, open-source project licensed under [MIT](LICENSE)**.
+Songstash is a **public, open-source project licensed under [MIT](LICENSE)**.
 The source is available for use, modification and contributions. QA prereleases
 are also public and experimental, not stable or Play Store releases.
 
@@ -65,7 +65,7 @@ a phone, plus an **unsigned preparatory AAB** (`app-release-unsigned.aab`).
 Both APKs share the persistent QA certificate and application ID. The AAB
 is **not** signed with a Play upload key and must never be uploaded to Play as-is.
 See [release gates](docs/PLAY_STORE_READINESS.md) and
-[privacy policy](PRIVACY.md) (published at <https://falker47.github.io/open-music/privacy/>).
+[privacy policy](PRIVACY.md) (published at <https://falker47.github.io/songstash/privacy/>).
 
 The source repository stays public under the MIT license. PR #1 remains
 draft: public test APKs are not stable releases or Play Store publication.

@@ -18,6 +18,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      QA_PACKAGE: io.github.falker47.songstash.qa
     permissions:
       contents: write
     steps:
@@ -135,7 +137,7 @@ jobs:
           # QA must stay installable next to the Play build: distinct applicationId.
           "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging \
             "app/build/outputs/apk/qa/app-qa.apk" \
-            | grep -q "^package: name='io.github.falker47.openmusic.qa' "
+            | grep -q "^package: name='$QA_PACKAGE' "
 
       - name: Prepare persistent QA keystore without exposing credentials
         if: steps.qa_signing.outputs.ready == 'true'
@@ -161,7 +163,7 @@ jobs:
           raw = base64.b64decode(data["keystoreBase64"], validate=True)
           if not (1000 <= len(raw) <= 30000):
               raise ValueError("Unexpected QA keystore size")
-          path = Path(os.environ["RUNNER_TEMP"]) / "open-music-stable-qa.p12"
+          path = Path(os.environ["RUNNER_TEMP"]) / "songstash-stable-qa.p12"
           path.write_bytes(raw)
           path.chmod(0o600)
           print("::add-mask::" + password)
@@ -181,10 +183,10 @@ jobs:
             "$APK" | tee "$RUNNER_TEMP/qa-certificate.txt"
           grep -q 'Signer #1 certificate SHA-1 digest:' "$RUNNER_TEMP/qa-certificate.txt"
           "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$APK" \
-            | grep -q "^package: name='io.github.falker47.openmusic.qa' "
+            | grep -q "^package: name='$QA_PACKAGE' "
           sha256sum "$APK"
           # This text contains a PUBLIC certificate fingerprint, not the private key.
-          printf 'Package: io.github.falker47.openmusic.qa\nCommit: %s\n' "$GITHUB_SHA" \
+          printf 'Package: %s\nCommit: %s\n' "$QA_PACKAGE" "$GITHUB_SHA" \
             > "$RUNNER_TEMP/qa-signing-info.txt"
           grep 'Signer #1 certificate SHA-1 digest:' "$RUNNER_TEMP/qa-certificate.txt" \
             >> "$RUNNER_TEMP/qa-signing-info.txt"
@@ -242,7 +244,7 @@ jobs:
           else
             gh release create "$TAG" "$APK" "$INFO#qa-signing-info.txt" "$OPT" "$AAB" \
               --prerelease --target "$GITHUB_SHA" \
-              --title "Open Music stable-signed QA $TAG" \
+              --title "Songstash stable-signed QA $TAG" \
               --notes "Public Android QA only, signed with the persistent QA certificate (not production). OAuth/device-to-device sync still requires a Google Cloud Android OAuth client and live QA. The public certificate SHA-1 is in qa-signing-info.txt. No audio is uploaded. No Play Store or main merge."
           fi
           gh release view "$TAG" --json url,isDraft,isPrerelease,assets \
@@ -318,7 +320,7 @@ jobs:
             exit 1
           fi
           # The trap uses its own variable: the export below is unset after the build.
-          UPLOAD_KEYSTORE="$RUNNER_TEMP/open-music-upload.p12"
+          UPLOAD_KEYSTORE="$RUNNER_TEMP/songstash-upload.p12"
           trap 'rm -f "$UPLOAD_KEYSTORE"' EXIT
           export OPEN_MUSIC_UPLOAD_KEYSTORE_PATH="$UPLOAD_KEYSTORE"
           OPEN_MUSIC_UPLOAD_KEY_PASSWORD="$(python3 - <<'PY'
@@ -367,7 +369,7 @@ jobs:
           else
             gh release create "$TAG" "$AAB" "$INFO#upload-signing-info.txt" \
               --prerelease --target "$GITHUB_SHA" \
-              --title "Open Music Play upload AAB $TAG" \
+              --title "Songstash Play upload AAB $TAG" \
               --notes "AAB signed with the Play UPLOAD key, for manual upload to a Play Console testing track. Not installable directly. Public certificate fingerprints and versions are in upload-signing-info.txt. No Play publication is done by CI."
           fi
           for asset in app-release.aab upload-signing-info.txt; do

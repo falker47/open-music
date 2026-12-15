@@ -1,4 +1,4 @@
-# Open Music — Android visual QA (2 November 2026)
+# Songstash — Android visual QA (2 November 2026)
 
 This pass is deliberately **visual-only** on the existing feature branch. The
 player, playlist handlers, SHA-256 matching, JSON v1 format, Google Drive
@@ -59,7 +59,7 @@ Selected real/visual references (inspiration only, no image assets copied):
   Useful color direction: charcoal and warm amber. Its oversized membership
   widgets/cards are *not* adopted; it is a concept, not a production reference.
 
-Original Open Music implementation: primary `#ED8840`, restrained charcoal
+Original Songstash implementation: primary `#ED8840`, restrained charcoal
 surfaces, smaller now-playing title, artwork-led layout without decorative
 gradient. Repeat is left of Previous; Shuffle is right of Next.
 

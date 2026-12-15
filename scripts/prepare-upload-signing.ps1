@@ -1,4 +1,6 @@
-# Create (once) or re-check the Play UPLOAD key for Open Music. Never a QA key.
+# Create (once) or re-check the Play UPLOAD key for Songstash. Never a QA key.
+# Folder, file, alias and OPEN_MUSIC_* names predate the rename (#30) and stay:
+# they locate the existing key and the Actions secret (docs/RELEASE_SIGNING.md).
 # Requires JDK keytool (from JAVA_HOME or Android Studio) and PowerShell 5+.
 # Run locally, never in CI. Nothing confidential is printed: only PUBLIC fingerprints.
 # Guide: docs/RELEASE_SIGNING.md
@@ -35,7 +37,7 @@ try {
             '-storepass:env', 'OPEN_MUSIC_UPLOAD_KEYTOOL_PASSWORD',
             '-alias', $alias, '-keypass:env', 'OPEN_MUSIC_UPLOAD_KEYTOOL_PASSWORD',
             '-keyalg', 'RSA', '-keysize', '4096', '-validity', '10000',
-            '-dname', 'CN=Open Music Upload, O=Open Music'
+            '-dname', 'CN=Songstash Upload, O=Songstash'
         )
         & $tool @generate
         if ($LASTEXITCODE -ne 0) { throw 'Could not create the upload keystore.' }
