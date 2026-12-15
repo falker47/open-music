@@ -1,6 +1,6 @@
 # STATE — Songstash
 
-**Aggiornato:** 15/12/2026 (F1–F6 chiuse; rinomina in Songstash #30 in Draft PR)
+**Aggiornato:** 15/12/2026 (F1–F6 chiuse; rinomina in Songstash #30 in Draft PR #31)
 
 - **Dove siamo:** Fase 5 (loop per fetta). Spec APPROVATA il 29/11/2026; 15 fette create come issue `fetta` (#8–#22) e una decisione (#7); la #2 è chiusa come registro storico.
 - **Fette chiuse:**
@@ -11,7 +11,7 @@
   - F5 #12, PR #29 unita il 02/12/2026 (`ce78032`): tutto il testo visibile è in `strings.xml` (en) e `values-it`; `scripts/check_ui_literals.py` controlla tutta `app/src/main/java` senza baseline; gli errori mostrati all'utente passano da `UserFacingError`. Screenshot EN/IT in `docs/qa/f5-i18n-*.jpg`.
   - F6 #13, PR #28 unita l'08/12/2026 (`786dfdc`): le 8 voci della checklist sono PASS sul telefono di Maurizio con la build 60539187 da test interno (`a571993`), confermate da lui il 02/12; registro nei commenti della #13. Prove con toni sintetici da `scripts/qa_relink_fixtures.py`, niente musica personale; `docs/ANDROID_LIBRARY_QA.md` dice come misurare i tempi.
   - Decisione D1 #7 chiusa il 01/12/2026: il nome resta «Open Music». Superata il 15/12/2026 dal nome «Songstash» (#30, `docs/DECISIONS.md`). Lavoro precedente: PR #1, #3, #4 e #5 unite su `main`; registro QA storico nella issue #2.
-- **Fetta in corso:** rinomina #30 in «Songstash» (app, applicationId `io.github.falker47.songstash`, package `app.songstash`, sito, documenti, logo), Draft PR dal branch `claude/rinomina-songstash`. Si unisce solo con l'ok di Maurizio, con la CI verde sull'head esatta e dopo la sua ricerca su TMview («songstash», classe 9). In parallelo: F10 #17 (release tecnica), Draft PR #27, da allineare al nuovo nome dopo il merge della #30.
+- **Fetta in corso:** rinomina #30 in «Songstash» (app, applicationId `io.github.falker47.songstash`, package `app.songstash`, sito, documenti, logo), Draft PR #31 dal branch `claude/rinomina-songstash`. Si unisce solo con l'ok di Maurizio, con la CI verde sull'head esatta e dopo la sua ricerca su TMview («songstash», classe 9). In parallelo: F10 #17 (release tecnica), Draft PR #27, da allineare al nuovo nome dopo il merge della #30.
 - **Dopo il merge della rinomina (a mano, Maurizio):**
   1. GitHub: rinominare il repository in `falker47/songstash` (Settings → General), poi in locale `git remote set-url origin https://github.com/falker47/songstash.git`.
   2. Sito: `python3 scripts/site.py publish`, poi `python3 scripts/site.py check --live` e aprire `https://falker47.github.io/songstash/privacy/`. Le GitHub Pages di progetto non reindirizzano: il vecchio URL della privacy smette di funzionare.
